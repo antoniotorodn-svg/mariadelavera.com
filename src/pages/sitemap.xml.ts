@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 
-const siteUrl = 'https://nutricionistaenboadilla.com';
+const siteUrl = 'https://www.nutricionistaboadilla.com';
 
 const pages = [
   { url: '/', priority: '1.0', changefreq: 'weekly' },
