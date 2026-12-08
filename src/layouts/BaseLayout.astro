@@ -18,7 +18,9 @@ const {
   schema
 } = Astro.props;
 
-const siteUrl = 'https://nutricionistaenboadilla.com';
+// El dominio de verdad de esta web (8-dic-2026). Antes ponía nutricionistaenboadilla.com,
+// con «en», que no resuelve: el canonical y los datos de cada página apuntaban a la nada.
+const siteUrl = 'https://www.nutricionistaboadilla.com';
 const fullUrl = `${siteUrl}${canonical}`;
 const fullOgImage = `${siteUrl}${ogImage}`;
 
