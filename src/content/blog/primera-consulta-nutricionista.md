@@ -71,7 +71,7 @@ El seguimiento es donde ocurre la verdadera transformación. Las consultas de re
 
 ## Consulta presencial u online: tú decides
 
-En mi consulta de Boadilla del Monte, atiendo de forma presencial en el Centro Médico Arboleda. Pero si prefieres la opción a distancia o no puedes desplazarte, el servicio de [nutricionista online](/nutricionista-online) funciona exactamente igual en cuanto a calidad y seguimiento.
+En mi consulta de Boadilla del Monte, atiendo de forma presencial en Solcan Dental. Pero si prefieres la opción a distancia o no puedes desplazarte, el servicio de [nutricionista online](/nutricionista-online) funciona exactamente igual en cuanto a calidad y seguimiento.
 
 Si todavía estás decidiendo a qué profesional acudir, te recomiendo leer mi guía sobre [cómo elegir el mejor nutricionista en Boadilla del Monte](/blog/como-elegir-nutricionista-boadilla) para que puedas tomar una decisión informada.
 
