@@ -69,7 +69,7 @@ Boadilla del Monte es un municipio que ha crecido mucho, y cada zona tiene sus p
 
 Ya vivas en el [centro de Boadilla](/nutricionista-boadilla-centro), en [Prado del Espino](/nutricionista-prado-del-espino), en el [Olivar de Boadilla](/nutricionista-olivar-de-boadilla), en la zona de [Bonanza](/nutricionista-bonanza-boadilla) o en [Las Lomas](/nutricionista-las-lomas-boadilla), tener un nutricionista accesible facilita enormemente el cumplimiento del tratamiento.
 
-En mi caso, atiendo presencialmente en el **Centro Médico Arboleda**, ubicado en una zona de fácil acceso para la mayoría de los residentes de Boadilla. Además, la consulta en un centro médico tiene la ventaja de poder coordinarse fácilmente con otros especialistas cuando es necesario.
+En mi caso, atiendo presencialmente en **Solcan Dental**, ubicado en una zona de fácil acceso para la mayoría de los residentes de Boadilla. Y si prefieres no desplazarte, también paso consulta online.
 
 ### ¿Y si prefieres consulta online?
 
