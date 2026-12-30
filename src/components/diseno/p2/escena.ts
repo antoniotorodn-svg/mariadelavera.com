@@ -19,9 +19,17 @@ mqMov.addEventListener('change', () => html.classList.toggle('p2-mov', mqMov.mat
 // ── Cabecera: una línea fina en cuanto se baja ─────────────────────────────
 const cab = document.querySelector<HTMLElement>('.d2 .cab');
 const fin = document.querySelector<HTMLElement>('.d2 .fin');
+const titular = document.querySelector<HTMLElement>('.d2 .hero h1');
+const zonaTitular = document.querySelector<HTMLElement>('.d2 .hero');
 const alBajar = () => {
   if (!cab) return;
   cab.classList.toggle('is-baja', scrollY > 12);
+  // El nombre de la cabecera solo sale cuando el titular (que es el nombre) ya no se ve:
+  // o se ha ido por arriba, o se ha metido bajo el plato (móvil).
+  if (titular && zonaTitular) {
+    const tope = Math.max(cab.offsetHeight, zonaTitular.getBoundingClientRect().top);
+    cab.classList.toggle('is-fuera', titular.getBoundingClientRect().bottom < tope + 8);
+  }
   // Sobre el cierre (la mesa de noche) la cabecera se pone también de noche.
   if (fin) cab.classList.toggle('is-noche', fin.getBoundingClientRect().top + fin.offsetHeight * 0.06 < cab.offsetHeight);
 };
@@ -142,7 +150,9 @@ function escena(movil: boolean, estrecho: boolean) {
     tPaso1 = gsap.utils.clamp(1.1, 2.3, recorrido() / pxPorUnidad + 0.05);
     tl.set(visibles, { autoAlpha: 0 }, tPaso1);
   } else {
-    tl.to(heroTrozos, { y: -28, autoAlpha: 0, duration: 0.5, stagger: { each: 0.05, from: 'end' }, ease: 'power1.in' }, 0.2);
+    tl.to(heroTrozos, { y: -28, autoAlpha: 0, duration: 0.5, stagger: { each: 0.05, from: 'end' }, ease: 'power1.in' }, 0.2)
+      // el titular se ha desvanecido sin moverse de sitio: se avisa a la cabecera
+      .set(html, { attr: { 'data-p2-hero': 'fuera' } }, 0.8);
   }
   servir(capaB, capaA, 0.6);
   cambiaPie(0, 1, 1.25);

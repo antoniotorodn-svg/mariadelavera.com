@@ -5,7 +5,7 @@
 //    girando despacio con el scroll.
 //  · La cinta de nombres de platos corre en horizontal con el scroll.
 // Con «reducir movimiento» no se pega ni se mueve nada: solo quedan los saltos
-// a las secciones y el botón de cita.
+// a las secciones y las dos etiquetas flotantes (nombre y cita).
 import { animate, hover, inView, press, scroll, stagger } from 'motion';
 
 const html = document.documentElement;
@@ -62,33 +62,38 @@ raiz.addEventListener('focusin', (e) => {
   if (sig && marcas.get(sig)!.getBoundingClientRect().top < innerHeight * 0.5) window.scrollTo({ top: destino(el), behavior: 'auto' });
 });
 
-// ── Botón de cita flotante: aparece al dejar atrás la cabecera y se quita
-// mientras se ve el calendario o el pie. Sobre berenjena cambia a mostaza.
-const cita = raiz.querySelector<HTMLElement>('[data-cita]');
-if (cita) {
+// ── Dos etiquetas flotantes al dejar atrás el primer mantel: el nombre (vuelve
+// arriba) y el botón de cita. La de cita se quita mientras se ve el calendario;
+// las dos, en el pie y al paso de la cinta. Sobre berenjena se ponen en claro.
+const fijas = $$('[data-fija]');
+const cita = fijas.find((f) => f.dataset.fija === 'cita');
+if (fijas.length) {
   const reserva = document.getElementById('reservar');
   const pie = raiz.querySelector<HTMLElement>('.pie');
-  let puesta = false;
+  const puesta = new Map<HTMLElement, boolean>();
   let pendiente = false;
+  const enZona = (zona: HTMLElement | null) => {
+    if (!zona || !marcas.has(zona)) return false;
+    const t = marcas.get(zona)!.getBoundingClientRect().top;
+    return t < innerHeight * 0.6 && t + zona.offsetHeight > innerHeight * 0.3;
+  };
   const mira = () => {
     pendiente = false;
-    const vh = innerHeight;
-    let on = scrollY > vh * 0.75;
-    for (const zona of [reserva, pie]) {
-      if (!zona || !marcas.has(zona)) continue;
-      const t = marcas.get(zona)!.getBoundingClientRect().top;
-      if (t < vh * 0.6 && t + zona.offsetHeight > vh * 0.3) on = false;
-    }
-    // ¿qué pieza hay debajo del botón?
+    // ¿qué pieza hay debajo de las etiquetas?
     let debajo: HTMLElement | undefined;
     for (const p of piezas) if (marcas.get(p)!.getBoundingClientRect().top <= 44) debajo = p;
-    if (debajo && debajo.classList.contains('cinta') && marcas.get(debajo)!.getBoundingClientRect().top + debajo.offsetHeight > 10) on = false;
-    cita.classList.toggle('is-clara', !!debajo && debajo.classList.contains('t-berenjena'));
-    if (on === puesta) return;
-    puesta = on;
-    if (quieto) { cita.style.visibility = on ? 'visible' : 'hidden'; return; }
-    if (on) { cita.style.visibility = 'visible'; animate(cita, { y: [-90, 0] }, { type: 'spring', stiffness: 260, damping: 20 }); }
-    else animate(cita, { y: -90 }, { duration: 0.25, ease: 'easeIn' }).then(() => { if (!puesta) cita.style.visibility = 'hidden'; });
+    const pasaCinta = !!debajo && debajo.classList.contains('cinta') && marcas.get(debajo)!.getBoundingClientRect().top + debajo.offsetHeight > 10;
+    const fuera = scrollY > innerHeight * 0.75 && !pasaCinta && !enZona(pie);
+    const clara = !!debajo && debajo.classList.contains('t-berenjena');
+    fijas.forEach((f) => {
+      f.classList.toggle('is-clara', clara);
+      const on = fuera && !(f === cita && enZona(reserva));
+      if (on === (puesta.get(f) || false)) return;
+      puesta.set(f, on);
+      if (quieto) { f.style.visibility = on ? 'visible' : 'hidden'; return; }
+      if (on) { f.style.visibility = 'visible'; animate(f, { y: [-90, 0] }, { type: 'spring', stiffness: 260, damping: 20 }); }
+      else animate(f, { y: -90 }, { duration: 0.25, ease: 'easeIn' }).then(() => { if (!puesta.get(f)) f.style.visibility = 'hidden'; });
+    });
   };
   addEventListener('scroll', () => { if (!pendiente) { pendiente = true; requestAnimationFrame(mira); } }, { passive: true });
   mira();
@@ -247,7 +252,7 @@ if (quieto) {
   // ── Microinteracciones: los botones responden con muelle; los temas del
   // material se apartan un poco al señalarlos.
   $$('.btn').forEach((b) => {
-    if (b === cita) return;
+    if (b.hasAttribute('data-fija')) return;
     hover(b, () => { animate(b, { scale: 1.05 }, MUELLE); return () => { animate(b, { scale: 1 }, MUELLE); }; });
     press(b, () => { animate(b, { scale: 0.95 }, MUELLE); return () => { animate(b, { scale: 1 }, MUELLE); }; });
   });

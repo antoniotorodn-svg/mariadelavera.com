@@ -12,6 +12,13 @@ const todos = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = d
 
 scrollSuave({ lerp: 0.095 });
 
+// El nombre ya es el titular: en la cabecera solo aparece al dejar atrás el titular
+// (arriba dice el oficio). Es un cambio de estado, así que va también sin movimiento.
+const titular = uno('.hero__h1');
+if (titular && 'IntersectionObserver' in window) {
+  new IntersectionObserver(([e]) => raiz.classList.toggle('d1-pasado', !e.isIntersecting), { rootMargin: '-68px 0px 0px 0px' }).observe(titular);
+}
+
 // SplitText necesita la tipografía ya cargada para partir bien las líneas.
 const fuentes = Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1400))]);
 
@@ -30,10 +37,10 @@ fuentes.then(() => {
     }
 
     // ── Primer pantallazo: el titular entra línea a línea y el plato llega girando ──
-    const h1 = uno('.hero__h1');
+    const h1 = uno('.hero__nombre');
     const giroHero = uno('.hero__plato .pl__giro');
     if (h1 && giroHero) {
-      const partes = SplitText.create(h1, { type: 'lines', mask: 'lines', linesClass: 'ln' });
+      const partes = SplitText.create(h1, { type: 'lines', mask: 'lines', linesClass: 'ln', aria: 'none' });
       const entrada = gsap.timeline({ defaults: { ease: 'expo.out' } });
       entrada
         .set(['.hero__h1', '.hero__plato'], { opacity: 1 })

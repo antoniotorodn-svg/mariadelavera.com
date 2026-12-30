@@ -16,7 +16,12 @@ const lenis = scrollSuave({ lerp: 0.085 });
 
 // La cabecera se vuelve opaca al dejar el primer pantallazo (también sin movimiento).
 const cab = uno('.cab');
-const solida = () => cab.classList.toggle('cab--solida', scrollY > 30);
+// La marca de la cabecera solo sale al dejar atrás el titular, que ya es el nombre.
+const hero = uno('.hero');
+const solida = () => {
+  cab.classList.toggle('cab--solida', scrollY > 30);
+  cab.classList.toggle('cab--inicio', scrollY < hero.offsetHeight * 0.5);
+};
 addEventListener('scroll', solida, { passive: true });
 solida();
 
@@ -49,9 +54,10 @@ conMovimiento(({ movil }) => {
   raiz.classList.add('d3--vivo', movil ? 'd3--tactil' : 'd3--raton');
 
   /* ── Primer pantallazo: el titular entra renglón a renglón, el plato asoma ── */
-  SplitText.create(uno('.hero h1'), {
-    type: 'lines', mask: 'lines', linesClass: 'ln', autoSplit: true,
-    onSplit: (s) => gsap.from(s.lines, { yPercent: 108, duration: 1.7, ease: 'expo.out', stagger: 0.16, delay: 0.15 }),
+  // El nombre y la frase de debajo se parten por separado: así cada máscara mide con su propio cuerpo de letra.
+  SplitText.create(todos('.hero h1 > span'), {
+    type: 'lines', mask: 'lines', linesClass: 'ln', autoSplit: true, aria: 'none',
+    onSplit: (s) => gsap.from(s.lines, { yPercent: 112, duration: 1.7, ease: 'expo.out', stagger: 0.16, delay: 0.15 }),
   });
   gsap.from(todos('.hero [data-entra]'), { opacity: 0, y: 16, duration: 1.4, ease: 'power3.out', stagger: 0.14, delay: 0.75 });
   gsap.from(uno('.hero__plato .pl'), { opacity: 0, yPercent: 9, rotate: -16, scale: 1.05, duration: 3, ease: 'power3.out', delay: 0.25 });
@@ -107,7 +113,7 @@ conMovimiento(({ movil }) => {
     opacity: 1, scale: 1, ease: 'power2.out',
     scrollTrigger: { trigger: escena, start: 'top 85%', end: 'top 8%', scrub: true },
   });
-  const tituloSala = SplitText.create(uno('.sala__banda h2'), { type: 'lines', mask: 'lines', linesClass: 'ln' });
+  const tituloSala = SplitText.create(uno('.sala__banda h2'), { type: 'lines', mask: 'lines', linesClass: 'ln', aria: 'none' });
   gsap.timeline({
     defaults: { ease: 'none' },
     scrollTrigger: { trigger: escena, start: 'top top', end: 'bottom bottom', scrub: movil ? true : 0.3, invalidateOnRefresh: true },
@@ -122,8 +128,8 @@ conMovimiento(({ movil }) => {
   /* ── La frase de los pacientes: los renglones se deslizan en sentidos opuestos ── */
   SplitText.create(uno('.voces__frase'), {
     type: 'lines', linesClass: 'fl', autoSplit: true,
-    onSplit: (s) => gsap.fromTo(s.lines, { xPercent: (i) => (i % 2 ? 7 : -5) }, {
-      xPercent: (i) => (i % 2 ? -4 : 3), ease: 'none', stagger: 0,
+    onSplit: (s) => gsap.fromTo(s.lines, { xPercent: (i) => (i % 2 ? 7 : movil ? 0 : -4) }, {
+      xPercent: (i) => (i % 2 ? -3 : movil ? 3 : 3), ease: 'none', stagger: 0,
       scrollTrigger: { trigger: uno('.voces'), start: 'top bottom', end: 'bottom top', scrub: true },
     }),
   });

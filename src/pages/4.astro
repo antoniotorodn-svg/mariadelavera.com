@@ -3,9 +3,11 @@
 // color planos a sangre (teja, oliva, mostaza, crema y berenjena) que se van
 // poniendo uno encima de otro como manteles; los platos reales, recortados por
 // su borde, son los únicos círculos y entran rodando. Sin tarjetas ni sombras:
-// el color es la estructura. Movimiento con Motion y `position: sticky`.
-import '@fontsource/young-serif/400.css';
-import '@fontsource-variable/figtree';
+// el color es la estructura. Letra de rótulo de mercado: Besley (una Clarendon)
+// para titulares, precios y números, y Work Sans para el texto. Movimiento con
+// Motion y `position: sticky`.
+import '@fontsource-variable/besley';
+import '@fontsource-variable/work-sans';
 import Diseno from '../layouts/Diseno.astro';
 import Reserva from '../components/diseno/Reserva.astro';
 import Plato from '../components/diseno/p4/Plato.astro';
@@ -13,9 +15,10 @@ import { recorte } from '../components/diseno/p4/recortes';
 import { platos, fotoPlato } from '../data/platos';
 import { marca, hero, proceso, prueba, precios, valores, sobreMi, material, faq, resenas, lugar, seo, cierre, reserva, legales, copy } from '../data/landing';
 
-// El h1, en tres renglones (mismas palabras, mismo orden).
-const pal = hero.h1.split(' ');
-const renglones = [pal[0], pal.slice(1, 3).join(' '), pal.slice(3).join(' ')];
+// El titular es el nombre, en dos renglones («María» / «De la Vera»); la
+// frase de búsqueda va debajo, menor, dentro del mismo h1.
+const pal = marca.nombre.split(' ');
+const renglones = [pal[0], pal.slice(1).join(' ')];
 // La cinta: los 23 platos en dos filas que se cruzan.
 const filas = [platos.filter((_, i) => i % 2 === 0), platos.filter((_, i) => i % 2 === 1)];
 // «Primera consulta pareja: 110€ · Revisión pareja: 60€ (33% dto) · …» en trozos.
@@ -34,18 +37,21 @@ const [suelta, bono] = precios.planes;
 </script>
 <div class="d4">
   <header class="cab t-teja">
-    <a href="#top" class="cab__m">{marca.nombre}</a>
     <nav aria-label="Secciones"><a href="#proceso">Proceso</a><a href="#precios">Precios</a><a href="#sobre-mi">Sobre mí</a><a href="#faq">Dudas</a></nav>
     <a href="#reservar" class="btn btn--s">Pedir cita</a>
   </header>
-  <a href="#reservar" class="cita btn btn--s" data-cita>Pedir cita</a>
+  <a href="#top" class="fija fija--m" data-fija="nombre">{marca.nombre}</a>
+  <a href="#reservar" class="fija fija--c btn btn--s" data-fija="cita">Pedir cita</a>
 
   <main id="top">
     <!-- 1 · Teja -->
     <section class="panel t-teja hero">
       <div class="panel__in">
         <div class="hero__txt">
-          <h1>{renglones.map((r, i) => <>{i > 0 && ' '}<span class="l"><span>{r}</span></span></>)}</h1>
+          <h1>
+            <span class="h1__nombre">{renglones.map((r, i) => <>{i > 0 && ' '}<span class="l"><span>{r}</span></span></>)}</span>{' '}
+            <span class="h1__que l"><span>{hero.h1}</span></span>
+          </h1>
           <p class="hero__p" data-sube>{hero.texto}</p>
           <p class="hero__sigue" data-sube>{hero.sigue}</p>
           <div class="hero__cta" data-sube>
@@ -275,24 +281,26 @@ const [suelta, bono] = precios.planes;
   body { background: #B44126; }
   .d4 {
     --teja: #B44126; --oliva: #55612B; --mostaza: #E8AE2F; --crema: #F7EDD8; --berenjena: #2B1826; --nata: #FBF1DE;
-    --serif: 'Young Serif', 'Iowan Old Style', Georgia, serif;
-    --sans: 'Figtree Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --serif: 'Besley Variable', 'Clarendon', 'Rockwell', Georgia, serif;
+    --sans: 'Work Sans Variable', 'Helvetica Neue', Arial, sans-serif;
+    --p-xl: 660; --p-tit: 620; --p-num: 700;   /* pesos de la Clarendon: en grande, en titulillos y en cifras */
     --pad: clamp(20px, 4.6vw, 76px);
-    --f-giga: clamp(3.1rem, min(7.8vw, 13.2svh), 8rem);
-    --f-mega: clamp(2.35rem, min(5.5vw, 10.5svh), 5.4rem);
-    --f-h2: clamp(2.3rem, min(4.8vw, 9svh), 4.6rem);
-    --f-h3: clamp(1.4rem, 2.1vw, 2rem);
-    --f-lead: clamp(1.1rem, 1.38vw, 1.32rem);
+    --f-giga: clamp(2.9rem, min(7.2vw, 12.6svh), 7.4rem);
+    --f-mega: clamp(2.05rem, min(4.7vw, 9.2svh), 4.7rem);
+    --f-h2: clamp(2rem, min(4.1vw, 8svh), 4rem);
+    --f-h3: clamp(1.25rem, 1.75vw, 1.7rem);
+    --f-lead: clamp(1.08rem, 1.3vw, 1.26rem);
     --sale: cubic-bezier(.16, 1, .3, 1);
     /* lo que lee el calendario de reserva */
     --d-surface: #FFFAEF; --d-line: #D9C9AC; --d-radius: 2px; --d-radius-sm: 2px; --d-pill: 2px; --d-shadow: none;
     --d-font: var(--sans); --d-display: var(--serif); --d-ink: var(--berenjena); --d-muted: #644640;
     --d-accent: var(--mostaza); --d-accent-2: #B98510; --d-on-accent: var(--berenjena); --d-kicker: #644640; --d-soft: #EDE0C4; --d-link: #47521F;
-    font: 400 clamp(1.0625rem, .92rem + .22vw, 1.1875rem)/1.6 var(--sans); color: var(--berenjena);
+    font: 400 clamp(1.03rem, .9rem + .2vw, 1.15rem)/1.58 var(--sans); letter-spacing: -.004em; color: var(--berenjena);
   }
   .d4 ::selection { background: var(--mostaza); color: var(--berenjena); }
   .d4 :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-  .d4 h1, .d4 h2, .d4 h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -.012em; text-wrap: balance; }
+  .d4 h1, .d4 h2 { font-family: var(--serif); font-weight: var(--p-xl); letter-spacing: -.022em; text-wrap: balance; }
+  .d4 h3 { font-family: var(--serif); font-weight: var(--p-tit); letter-spacing: -.012em; text-wrap: balance; }
   .d4 p { text-wrap: pretty; }
 
   /* Los cinco campos de color y su tinta */
@@ -306,16 +314,16 @@ const [suelta, bono] = precios.planes;
   /* Botones: rectos, de color plano. El muelle lo pone el guion. */
   .d4 .btn {
     display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 28px;
-    background: var(--btn); color: var(--btn-t); font: 600 1.0625rem/1 var(--sans); text-decoration: none; white-space: nowrap;
+    background: var(--btn); color: var(--btn-t); font: 560 1.03rem/1 var(--sans); text-decoration: none; white-space: nowrap;
     transition: background-color .2s, color .2s;
   }
-  .d4 .btn--s { min-height: 44px; padding: 0 20px; font-size: 1rem; }
+  .d4 .btn--s { min-height: 44px; padding: 0 20px; font-size: .97rem; }
   .d4 .btn:hover { background: var(--tinta); color: var(--campo); }
   .d4 .t-teja .btn:hover, .d4 .cab .btn:hover { background: var(--mostaza); color: var(--berenjena); }
   .d4 .enl { color: inherit; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .28em; transition: text-underline-offset .25s var(--sale); }
   .d4 .enl:hover { text-underline-offset: .12em; }
   .d4 .nota { font-size: 1rem; color: var(--tinta); }
-  .d4 .nota b { font: 400 1.5rem/1 var(--serif); margin-right: .15em; }
+  .d4 .nota b { font: var(--p-num) 1.4rem/1 var(--serif); margin-right: .15em; }
   .d4 .nota__e { color: var(--acento); letter-spacing: .12em; }
 
   /* Cabecera: va con el primer mantel y queda tapada con él */
@@ -323,13 +331,15 @@ const [suelta, bono] = precios.planes;
     position: sticky; top: 0; z-index: 1; height: 0; background: none; color: var(--nata);
   }
   .d4 .cab > * { position: absolute; top: 22px; }
-  .d4 .cab__m { left: var(--pad); font: 400 1.35rem/44px var(--serif); text-decoration: none; }
-  .d4 .cab nav { left: 50%; transform: translateX(-50%); display: flex; gap: clamp(18px, 2.6vw, 40px); line-height: 44px; }
+  .d4 .cab nav { left: var(--pad); display: flex; gap: clamp(18px, 2.6vw, 40px); line-height: 44px; }
   .d4 .cab nav a { text-decoration: none; font-weight: 500; }
   .d4 .cab nav a:hover { text-decoration: underline; text-underline-offset: .3em; }
   .d4 .cab .btn { right: var(--pad); }
-  .d4 .cita { position: fixed; top: 18px; right: var(--pad); z-index: 60; --btn: var(--berenjena); --btn-t: var(--nata); --tinta: var(--mostaza); --campo: var(--berenjena); visibility: hidden; }
-  .d4 .cita.is-clara { --btn: var(--nata); --btn-t: var(--berenjena); --tinta: var(--mostaza); }
+  /* Al dejar atrás el primer mantel: el nombre (vuelve arriba) y el botón de cita, como dos etiquetas */
+  .d4 .fija { position: fixed; top: 18px; z-index: 60; --btn: var(--berenjena); --btn-t: var(--nata); --tinta: var(--mostaza); --campo: var(--berenjena); visibility: hidden; }
+  .d4 .fija.is-clara { --btn: var(--nata); --btn-t: var(--berenjena); }
+  .d4 .fija--c { right: var(--pad); }
+  .d4 .fija--m { left: var(--pad); display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; background: var(--btn); color: var(--btn-t); font: var(--p-tit) 1.0625rem/1 var(--serif); letter-spacing: -.005em; text-decoration: none; white-space: nowrap; transition: background-color .2s, color .2s; }
 
   /* Los manteles */
   .d4 main { position: relative; }
@@ -353,7 +363,10 @@ const [suelta, bono] = precios.planes;
   /* 1 · Hero */
   .d4 .hero .panel__in { display: grid; grid-template-rows: 1fr auto; gap: clamp(20px, 4svh, 40px); }
   .d4 .hero__txt { align-self: center; max-width: min(60vw, 900px); position: relative; z-index: 2; }
-  .d4 .hero h1 { font-size: var(--f-giga); line-height: .98; letter-spacing: -.022em; }
+  .d4 .hero h1 { font-size: clamp(3rem, min(8.6vw, 15.6svh), 8.8rem); line-height: .96; letter-spacing: -.03em; }
+  .d4 .h1__nombre { display: block; }
+  .d4 .h1__nombre .l { white-space: nowrap; }
+  .d4 .hero .h1__que { font-size: .255em; font-weight: 500; line-height: 1.15; letter-spacing: -.012em; margin-top: .95em; padding-bottom: .16em; }
   .d4 .l { display: block; overflow: hidden; padding: .06em 0 .1em; margin: -.06em 0 -.1em; }
   .d4 .l > span { display: block; }
   .d4 .hero { --D: min(88svh, 54vw, 800px); }
@@ -369,14 +382,14 @@ const [suelta, bono] = precios.planes;
   /* 2 · Lema */
   .d4 .lema .panel__in { display: grid; grid-template-columns: minmax(0, 4.3fr) minmax(0, 8fr); align-items: center; }
   .d4 .lema__txt { grid-column: 2; position: relative; z-index: 2; }
-  .d4 .lema__frase { font: 400 clamp(2.35rem, min(6.3vw, 12svh), 6.2rem)/1.02 var(--serif); letter-spacing: -.02em; max-width: 13.5em; text-wrap: balance; }
+  .d4 .lema__frase { font: var(--p-xl) clamp(2.05rem, min(5.8vw, 11svh), 5.7rem)/1.03 var(--serif); letter-spacing: -.026em; max-width: 13.5em; text-wrap: balance; }
   .d4 .lema__ben { display: flex; flex-wrap: wrap; gap: 0 clamp(24px, 3.4vw, 56px); margin-top: clamp(28px, 6svh, 64px); font-size: var(--f-lead); font-weight: 500; }
   .d4 .lema__ben li { padding-top: 12px; border-top: 1px solid var(--tinta); }
   .d4 .lema__plato { --D: min(80svh, 44vw, 700px); width: var(--D); left: calc(var(--D) * -.3); bottom: calc(var(--D) * -.18); }
 
   /* Cinta */
   .d4 .cinta { position: relative; z-index: 2; overflow: hidden; overflow: clip; padding: clamp(26px, 5svh, 52px) 0; display: grid; gap: clamp(4px, 1.2svh, 14px); }
-  .d4 .cinta__fila { display: flex; width: max-content; white-space: nowrap; font: 400 clamp(1.9rem, 4.3vw, 4rem)/1.3 var(--serif); letter-spacing: -.012em; }
+  .d4 .cinta__fila { display: flex; width: max-content; white-space: nowrap; font: var(--p-tit) clamp(1.7rem, 3.7vw, 3.5rem)/1.3 var(--serif); letter-spacing: -.018em; }
   .d4 .cinta__fila + .cinta__fila { color: var(--teja); }
   .d4 .cinta__fila li { display: flex; align-items: center; gap: .32em; padding-right: .55em; }
   .d4 .mini { position: relative; flex: none; width: 1.12em; height: 1.12em; border-radius: 50%; overflow: hidden; }
@@ -386,7 +399,7 @@ const [suelta, bono] = precios.planes;
   .d4 .proceso h2 { font-size: var(--f-h2); line-height: 1; max-width: 9em; }
   .d4 .pasos { display: grid; gap: clamp(18px, 3.6svh, 38px); max-width: min(62vw, 880px); position: relative; z-index: 2; }
   .d4 .pasos li { display: grid; grid-template-columns: clamp(52px, 5.4vw, 84px) 1fr; align-items: start; margin-left: calc(var(--i) * clamp(0px, 4.4vw, 70px)); }
-  .d4 .pasos__n { font: 400 clamp(3.2rem, 5.2vw, 5rem)/.86 var(--serif); color: var(--acento); }
+  .d4 .pasos__n { font: var(--p-num) clamp(3rem, 4.8vw, 4.6rem)/.86 var(--serif); color: var(--acento); }
   .d4 .pasos h3 { font-size: var(--f-h3); line-height: 1.1; }
   .d4 .pasos p { margin-top: .4em; max-width: 34em; color: var(--tinta-2); }
   .d4 .proceso__plato { --D: min(86svh, 50vw, 800px); width: var(--D); right: calc(var(--D) * -.24); top: 50%; margin-top: calc(var(--D) * -.5); }
@@ -396,12 +409,12 @@ const [suelta, bono] = precios.planes;
   /* 4 · Precios */
   .d4 .precios .panel__in { padding: 0; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto; }
   .d4 .precios__cab { padding: clamp(96px, 14svh, 140px) var(--pad) 0; }
-  .d4 .precios__cab h2 { font-size: var(--f-giga); line-height: .95; }
+  .d4 .precios__cab h2 { font-size: var(--f-giga); line-height: .95; letter-spacing: -.028em; }
   .d4 .precios__cab p { margin-top: 14px; font-size: var(--f-lead); color: var(--tinta-2); }
   .d4 .plan { padding: clamp(36px, 6svh, 64px) var(--pad) clamp(44px, 7svh, 72px); }
   .d4 .plan--bono { grid-column: 2; grid-row: 1 / 3; padding-top: clamp(96px, 14svh, 140px); display: flex; flex-direction: column; justify-content: flex-end; }
   .d4 .plan h3 { font-size: var(--f-h3); }
-  .d4 .plan__precio { font: 400 clamp(4.6rem, 9.4vw, 9rem)/.95 var(--serif); letter-spacing: -.03em; margin-top: .08em; }
+  .d4 .plan__precio { font: var(--p-num) clamp(4.2rem, 8.4vw, 8rem)/.95 var(--serif); letter-spacing: -.035em; margin-top: .1em; }
   .d4 .plan__antes { font-weight: 600; margin-top: .9em; }
   .d4 .plan__texto { font-size: var(--f-lead); font-weight: 500; margin-top: .9em; }
   .d4 .plan__antes + .plan__texto { margin-top: .3em; }
@@ -411,12 +424,12 @@ const [suelta, bono] = precios.planes;
   .d4 .plan .btn { align-self: flex-start; }
   .d4 .precios__plato { --D: min(42svh, 27vw, 400px); width: var(--D); left: calc(54.55% - var(--D) / 2); top: calc(var(--D) * -.46); z-index: 3; }
   .d4 .parejas { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.5fr) auto; align-items: center; gap: clamp(24px, 4vw, 64px); padding: clamp(36px, 6svh, 60px) var(--pad); }
-  .d4 .parejas h3 { font-size: clamp(1.7rem, 2.7vw, 2.6rem); line-height: 1.05; }
+  .d4 .parejas h3 { font-size: clamp(1.5rem, 2.3vw, 2.2rem); line-height: 1.06; letter-spacing: -.02em; }
   .d4 .parejas__t p { margin-top: .5em; color: var(--tinta-2); max-width: 26em; }
   .d4 .parejas dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(16px, 2.2vw, 36px); margin: 0; }
   .d4 .parejas dl > div { padding-top: 12px; border-top: 1px solid var(--raya); }
   .d4 .parejas dt { font-size: .95rem; color: var(--tinta-2); }
-  .d4 .parejas dd { margin: 2px 0 0; font: 400 clamp(1.9rem, 2.9vw, 2.8rem)/1.1 var(--serif); }
+  .d4 .parejas dd { margin: 2px 0 0; font: var(--p-num) clamp(1.7rem, 2.5vw, 2.4rem)/1.1 var(--serif); letter-spacing: -.02em; }
   .d4 .parejas dd small { display: block; font: 500 .9rem/1.3 var(--sans); color: var(--tinta-2); margin-top: 4px; }
 
   /* 5 · Reserva */
@@ -428,25 +441,25 @@ const [suelta, bono] = precios.planes;
   .d4 .le { box-shadow: none; }
   .d4 .le__kicker { background: none; padding: 0; text-transform: none; letter-spacing: 0; font-size: .95rem; font-weight: 600; }
   .d4 .le__dot { display: none; }
-  .d4 .le__titulo { font-weight: 400; font-size: 1.7rem; line-height: 1.12; letter-spacing: -.01em; }
+  .d4 .le__titulo { font-weight: 620; font-size: 1.45rem; line-height: 1.15; letter-spacing: -.015em; }
 
   /* 6 · Valores */
   .d4 .valores .panel__in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr; gap: clamp(24px, 5svh, 56px) 0; }
   .d4 .valores h2 { grid-column: 1 / -1; font-size: var(--f-h2); line-height: 1; }
   .d4 .valores__l { grid-column: 2; align-self: end; position: relative; z-index: 2; }
   .d4 .valores__l li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 0 clamp(16px, 2.4vw, 40px); align-items: baseline; padding: clamp(14px, 2.6svh, 24px) 0; border-top: 1px solid var(--raya); }
-  .d4 .valores__l h3 { font-size: clamp(1.3rem, 1.9vw, 1.8rem); line-height: 1.12; }
+  .d4 .valores__l h3 { font-size: clamp(1.2rem, 1.6vw, 1.55rem); line-height: 1.15; }
   .d4 .valores__l p { color: var(--tinta-2); }
   .d4 .valores__plato { --D: min(82svh, 45vw, 720px); width: var(--D); left: calc(var(--D) * -.26); bottom: calc(var(--D) * -.2); }
 
   /* 7 · Sobre María */
   .d4 .sobre .panel__in { background: var(--campo); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: 1fr auto; gap: clamp(28px, 6svh, 60px) clamp(28px, 5vw, 80px); }
-  .d4 .sobre h2 { grid-column: 1 / -1; font-size: var(--f-giga); line-height: .98; letter-spacing: -.022em; max-width: 8em; align-self: center; }
+  .d4 .sobre h2 { grid-column: 1 / -1; font-size: var(--f-giga); line-height: .98; letter-spacing: -.028em; max-width: 8.4em; align-self: center; }
   .d4 .sobre__foto { position: absolute; right: var(--pad); top: clamp(92px, 13svh, 132px); width: 200px; }
   .d4 .sobre__foto img { width: 200px; height: 200px; mix-blend-mode: multiply; }
   .d4 .sobre__foto figcaption { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--tinta); font-size: .92rem; line-height: 1.4; color: var(--tinta-2); }
-  .d4 .sobre__foto b { display: block; font: 400 1.2rem/1.2 var(--serif); color: var(--tinta); margin-bottom: 4px; }
-  .d4 .sobre__sub { font: 400 clamp(1.5rem, 2.5vw, 2.4rem)/1.12 var(--serif); letter-spacing: -.012em; padding-top: clamp(18px, 3svh, 28px); border-top: 1px solid var(--tinta); }
+  .d4 .sobre__foto b { display: block; font: var(--p-tit) 1.12rem/1.2 var(--serif); letter-spacing: -.01em; color: var(--tinta); margin-bottom: 4px; }
+  .d4 .sobre__sub { font: var(--p-tit) clamp(1.3rem, 2vw, 1.9rem)/1.16 var(--serif); letter-spacing: -.016em; padding-top: clamp(18px, 3svh, 28px); border-top: 1px solid var(--tinta); }
   .d4 .sobre__txt { columns: 2; column-gap: clamp(24px, 3vw, 48px); padding-top: clamp(18px, 3svh, 28px); border-top: 1px solid var(--tinta); color: var(--tinta-2); }
   .d4 .sobre__txt p { break-inside: avoid; }
   .d4 .sobre__txt p + p { margin-top: 1em; }
@@ -454,7 +467,7 @@ const [suelta, bono] = precios.planes;
 
   /* 8 · Reseñas */
   .d4 .resenas .panel__in { display: grid; grid-template-rows: 1fr auto; gap: clamp(28px, 6svh, 60px); }
-  .d4 .resenas__frase { grid-row: 1; align-self: center; font: 400 var(--f-mega)/1.04 var(--serif); letter-spacing: -.02em; max-width: 14em; text-wrap: balance; position: relative; z-index: 2; }
+  .d4 .resenas__frase { grid-row: 1; align-self: center; font: var(--p-xl) var(--f-mega)/1.06 var(--serif); letter-spacing: -.024em; max-width: 14em; text-wrap: balance; position: relative; z-index: 2; }
   .d4 .resenas__t { grid-row: 2; max-width: 30em; display: grid; gap: 10px; padding-top: 18px; border-top: 1px solid var(--raya); position: relative; z-index: 2; }
   .d4 .resenas h2 { font-size: var(--f-h3); color: var(--acento); }
   .d4 .resenas__t > p:last-child { color: var(--tinta-2); }
@@ -464,11 +477,11 @@ const [suelta, bono] = precios.planes;
   /* 9 · Material */
   .d4 .material .panel__in { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(28px, 5vw, 80px); align-items: start; }
   .d4 .material__cab { position: sticky; top: clamp(92px, 13svh, 132px); }
-  .d4 .material h2 { font-size: clamp(2.1rem, 3.9vw, 3.8rem); line-height: 1; }
+  .d4 .material h2 { font-size: clamp(1.9rem, 3.3vw, 3.2rem); line-height: 1.02; }
   .d4 .material__cab p { margin-top: 18px; font-size: var(--f-lead); color: var(--tinta-2); max-width: 20em; }
   .d4 .temas li { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0 clamp(16px, 2.4vw, 40px); align-items: baseline; padding: clamp(14px, 2.4svh, 22px) 0; border-top: 1px solid var(--raya); }
   .d4 .temas li:last-child { border-bottom: 1px solid var(--raya); }
-  .d4 .temas h3 { font-size: clamp(1.45rem, 2.5vw, 2.35rem); line-height: 1.08; }
+  .d4 .temas h3 { font-size: clamp(1.3rem, 2.05vw, 1.95rem); line-height: 1.12; letter-spacing: -.018em; }
   .d4 .temas p { color: var(--tinta-2); }
 
   /* 10 · Preguntas */
@@ -480,7 +493,7 @@ const [suelta, bono] = precios.planes;
   .d4 .faq__cab p { margin-top: 18px; font-size: var(--f-lead); color: var(--tinta-2); max-width: 20em; }
   .d4 .faq details { border-top: 1px solid var(--tinta); }
   .d4 .faq details:last-child { border-bottom: 1px solid var(--tinta); }
-  .d4 .faq summary { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 20px; padding: clamp(16px, 2.8svh, 26px) 0; font: 400 clamp(1.3rem, 2vw, 1.85rem)/1.15 var(--serif); letter-spacing: -.01em; }
+  .d4 .faq summary { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 20px; padding: clamp(16px, 2.8svh, 26px) 0; font: var(--p-tit) clamp(1.15rem, 1.7vw, 1.55rem)/1.2 var(--serif); letter-spacing: -.012em; }
   .d4 .faq summary i { position: relative; width: 22px; height: 22px; transition: transform .45s var(--sale); }
   .d4 .faq summary i::before, .d4 .faq summary i::after { content: ''; position: absolute; left: 0; top: 10px; width: 22px; height: 2px; background: currentColor; }
   .d4 .faq summary i::after { transform: rotate(90deg); }
@@ -496,7 +509,7 @@ const [suelta, bono] = precios.planes;
   .d4 .donde .panel__in { padding: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .d4 .donde__t { padding: clamp(96px, 14svh, 140px) var(--pad) clamp(44px, 7svh, 76px); align-self: center; }
   .d4 .donde h2 { font-size: var(--f-h2); line-height: 1; }
-  .d4 .donde__dir { margin-top: clamp(22px, 4svh, 40px); font: 400 clamp(1.25rem, 1.8vw, 1.7rem)/1.25 var(--serif); letter-spacing: -.008em; max-width: 19em; }
+  .d4 .donde__dir { margin-top: clamp(22px, 4svh, 40px); font: var(--p-tit) clamp(1.15rem, 1.55vw, 1.45rem)/1.3 var(--serif); letter-spacing: -.01em; max-width: 21em; }
   .d4 .donde dl { margin: clamp(22px, 4svh, 36px) 0 0; display: grid; }
   .d4 .donde dl > div { display: grid; grid-template-columns: 6.5em 1fr; padding: 12px 0; border-top: 1px solid var(--raya); }
   .d4 .donde dl > div:last-child { border-bottom: 1px solid var(--raya); }
@@ -509,7 +522,7 @@ const [suelta, bono] = precios.planes;
 
   /* 12 · Texto */
   .d4 .texto .panel__in { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(28px, 5vw, 80px); align-content: center; align-items: start; }
-  .d4 .texto h2 { font-size: clamp(2.1rem, 3.9vw, 3.8rem); line-height: 1; }
+  .d4 .texto h2 { font-size: clamp(1.9rem, 3.3vw, 3.2rem); line-height: 1.02; }
   .d4 .texto__c { columns: 2; column-gap: clamp(24px, 3.4vw, 52px); color: var(--tinta-2); }
   .d4 .texto__c p { break-inside: avoid; }
   .d4 .texto__c p + p { margin-top: 1em; }
@@ -517,14 +530,14 @@ const [suelta, bono] = precios.planes;
 
   /* 13 · Cierre */
   .d4 .fin .panel__in { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: clamp(18px, 3.4svh, 32px); }
-  .d4 .fin h2 { font-size: var(--f-giga); line-height: .98; letter-spacing: -.022em; max-width: 7.2em; position: relative; z-index: 2; }
+  .d4 .fin h2 { font-size: var(--f-giga); line-height: .98; letter-spacing: -.028em; max-width: 7.6em; position: relative; z-index: 2; }
   .d4 .fin p { max-width: 27em; font-size: var(--f-lead); color: var(--tinta-2); position: relative; z-index: 2; }
   .d4 .fin .btn { position: relative; z-index: 2; }
   .d4 .fin__plato { --D: min(96svh, 56vw, 800px); width: var(--D); right: calc(var(--D) * -.12); bottom: calc(var(--D) * -.3); }
 
   /* Pie */
   .d4 .pie { position: relative; z-index: 2; padding: clamp(48px, 9svh, 96px) var(--pad) 112px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto; gap: 8px clamp(24px, 4vw, 64px); align-items: start; }
-  .d4 .pie__m { font: 400 clamp(2rem, 3.6vw, 3.4rem)/1 var(--serif); letter-spacing: -.015em; }
+  .d4 .pie__m { font: var(--p-xl) clamp(1.9rem, 3.2vw, 3rem)/1 var(--serif); letter-spacing: -.022em; }
   .d4 .pie__rol { grid-column: 1; color: var(--tinta-2); }
   .d4 .pie__c { grid-column: 2; grid-row: 1 / 3; display: grid; gap: 2px; }
   .d4 .pie__l { grid-column: 3; grid-row: 1 / 3; display: grid; gap: 2px; }
@@ -541,9 +554,15 @@ const [suelta, bono] = precios.planes;
   @keyframes d4-sale { to { opacity: 1; } }
   .d4 .pal { display: inline-block; }
 
+  @media (min-width: 900px) and (max-width: 1180px) {
+    .d4 .sello { font-size: .84rem; }
+    .d4 .sello li + li::before { margin: 0 9px; }
+  }
+
   /* Portátiles bajos: todo un poco más prieto para que cada mantel quepa entero */
   @media (min-width: 900px) and (max-height: 800px) {
-    .d4 { --f-giga: clamp(3.1rem, min(7.4vw, 12.4svh), 8rem); }
+    .d4 { --f-giga: clamp(2.9rem, min(6.9vw, 11.8svh), 7.4rem); }
+    .d4 .hero h1 { font-size: clamp(3rem, min(8.2vw, 14.6svh), 8.8rem); }
     .d4 .cab > * { top: 14px; }
     .d4 .panel__in { padding-top: 84px; padding-bottom: 36px; }
     .d4 .hero .panel__in { padding-top: 72px; padding-bottom: 22px; gap: 14px; }
@@ -562,12 +581,14 @@ const [suelta, bono] = precios.planes;
   @media (max-width: 899px) {
     .d4 .cab nav { display: none; }
     .d4 .cab > * { top: 14px; }
-    .d4 .cita { top: 12px; }
+    .d4 .fija { top: 12px; }
+    .d4 .fija--m { padding: 0 12px; font-size: 1rem; }
     .d4 .panel__in { padding-top: 84px; padding-bottom: 44px; }
 
     .d4 .hero .panel__in { display: block; padding-bottom: 0; }
     .d4 .hero__txt { max-width: none; }
-    .d4 .hero h1 { font-size: clamp(2.6rem, 12.6vw, 5.4rem); }
+    .d4 .hero h1 { font-size: clamp(2.8rem, 15.4vw, 6.4rem); }
+    .d4 .hero .h1__que { font-size: clamp(1.12rem, 5.1vw, 1.8rem); margin-top: .8em; }
     .d4 .hero__pie { max-width: 46vw; margin-top: 40px; padding-bottom: 44px; min-height: 76vw; align-content: start; }
     .d4 .sello { display: grid; gap: 8px; }
     .d4 .sello li + li::before { content: none; }
@@ -576,7 +597,7 @@ const [suelta, bono] = precios.planes;
     .d4 .hero__plato { top: auto; margin: 0; bottom: calc(var(--D) * -.1); right: calc(var(--D) * -.52); }
 
     .d4 .lema .panel__in { display: flex; flex-direction: column; padding-bottom: 0; }
-    .d4 .lema__frase { font-size: clamp(2.35rem, 10.6vw, 4.2rem); }
+    .d4 .lema__frase { font-size: clamp(2rem, 9.3vw, 3.8rem); }
     .d4 .lema__ben { display: grid; gap: 14px; margin-top: 32px; max-width: 15em; }
     .d4 .lema__plato { position: relative; --D: min(96vw, 560px); left: auto; bottom: auto; order: 2; margin: 28px 0 calc(var(--D) * -.3) calc(var(--D) * -.3 - 20px); flex: none; }
 
@@ -590,7 +611,7 @@ const [suelta, bono] = precios.planes;
     .d4 .precios .panel__in { display: block; }
     .d4 .precios__cab { padding-top: 84px; }
     .d4 .plan--bono { padding-top: 44px; }
-    .d4 .plan__precio { font-size: clamp(4.6rem, 23vw, 7rem); }
+    .d4 .plan__precio { font-size: clamp(4.2rem, 21vw, 6.4rem); }
     .d4 .parejas { grid-template-columns: 1fr; align-items: start; gap: 26px; padding-top: 44px; padding-bottom: 48px; }
     .d4 .parejas dl { grid-template-columns: 1fr; }
     .d4 .parejas dl > div { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 12px; padding: 12px 0 10px; }
@@ -605,7 +626,7 @@ const [suelta, bono] = precios.planes;
     .d4 .valores__plato { position: relative; --D: min(86vw, 520px); left: auto; bottom: auto; margin: 26px 0 0 auto; transform: translateX(34%); }
 
     .d4 .sobre .panel__in { display: block; }
-    .d4 .sobre h2 { font-size: clamp(2.6rem, 12.6vw, 5.4rem); }
+    .d4 .sobre h2 { font-size: clamp(2.3rem, 10.6vw, 4.8rem); }
     .d4 .sobre__foto { position: static; width: auto; margin-top: 30px; display: grid; grid-template-columns: 132px 1fr; gap: 18px; align-items: end; }
     .d4 .sobre__foto img { width: 132px; height: 132px; }
     .d4 .sobre__foto figcaption { margin: 0; }
@@ -613,7 +634,7 @@ const [suelta, bono] = precios.planes;
     .d4 .sobre__txt { columns: 1; margin-top: 26px; }
 
     .d4 .resenas .panel__in { display: block; padding-bottom: 0; }
-    .d4 .resenas__frase { font-size: clamp(2.35rem, 10.6vw, 4.2rem); }
+    .d4 .resenas__frase { font-size: clamp(2rem, 9.3vw, 3.8rem); }
     .d4 .resenas__t { margin-top: 36px; }
     .d4 .resenas__plato { position: relative; --D: min(88vw, 520px); right: auto; bottom: auto; margin: 36px 0 calc(var(--D) * -.34) auto; transform: translateX(28%); }
 
@@ -633,7 +654,7 @@ const [suelta, bono] = precios.planes;
     .d4 .texto__c { columns: 1; margin-top: 26px; }
 
     .d4 .fin .panel__in { justify-content: flex-start; padding-bottom: 0; min-height: 100svh; }
-    .d4 .fin h2 { font-size: clamp(3rem, 14.6vw, 5.4rem); }
+    .d4 .fin h2 { font-size: clamp(2.6rem, 12.4vw, 5rem); }
     .d4 .fin__plato { position: relative; --D: min(112vw, 640px); right: auto; bottom: auto; margin: 26px 0 calc(var(--D) * -.42) calc(50% - var(--D) / 2); flex: none; }
 
     .d4 .pie { grid-template-columns: 1fr; gap: 6px; }

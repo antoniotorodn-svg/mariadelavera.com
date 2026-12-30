@@ -63,10 +63,23 @@ function indice() {
   const reglaH = $('[data-avance-h]');
   const rotulo = $('[data-actual]');
   const nav = $('.lado__nav');
-  if (!enlaces.length || secciones.length !== enlaces.length) return;
+  // La marca del lateral (o de la barra en móvil) no repite el nombre mientras
+  // el titular de la portada, que es el nombre, sigue a la vista.
+  const lado = $('.lado');
+  const titular = $('.hero__nombre');
+  let enHero: boolean | null = null;
+  const marca = () => {
+    if (!lado || !titular) return;
+    const en = titular.getBoundingClientRect().bottom > (esEscritorio() ? 40 : 92);
+    if (en !== enHero) { enHero = en; lado.classList.toggle('en-hero', en); }
+  };
+  marca();
+  lado?.classList.add('lado--js');
+  if (!enlaces.length || secciones.length !== enlaces.length) { scroll(marca); return; }
   let actual = -2;
 
   scroll((avance: number) => {
+    marca();
     const linea = innerHeight * 0.42;
     const tops = secciones.map((s) => s.getBoundingClientRect().top);
     let i = -1;
