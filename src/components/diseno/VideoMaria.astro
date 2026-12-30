@@ -1,0 +1,55 @@
+---
+// El vídeo de presentación de María (Vimeo, vertical) para las propuestas.
+// Es el mismo que usa VideoEmbed.astro en nutricionistaboadilla.com.
+//
+// Fachada: solo carga la miniatura; el reproductor de Vimeo entra al pulsar,
+// así la página no paga el iframe si nadie lo ve. Proporción 9:16. El ancho
+// lo decide quien lo coloca (`.vm { width: … }`); el estilo base es de poca
+// especificidad para que cada propuesta lo vista con `:global(.vm…)`.
+interface Props {
+  titulo?: string;
+}
+const { titulo = 'Presentación de María De la Vera, nutricionista' } = Astro.props;
+
+const ID = '1137833163';
+const HASH = '7317f4af36';
+const MINIATURA = 'https://i.vimeocdn.com/video/2131876852-47dbcbdbcbed21bc4c89ff13585dae149a8c0a939a5c8c6408f71eca1611fab2-d_640?region=us';
+---
+
+<div class="vm" data-vm data-id={ID} data-hash={HASH} data-titulo={titulo}>
+  <button class="vm__poster" type="button" aria-label={`Reproducir el vídeo: ${titulo}`}>
+    <img src={MINIATURA} alt="" width="360" height="640" loading="lazy" decoding="async" onerror="this.remove()" />
+    <span class="vm__play" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+    </span>
+  </button>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-vm]').forEach((caja) => {
+    const boton = caja.querySelector<HTMLButtonElement>('.vm__poster');
+    if (!boton) return;
+    boton.addEventListener('click', () => {
+      const marco = document.createElement('iframe');
+      marco.className = 'vm__marco';
+      marco.src = `https://player.vimeo.com/video/${caja.dataset.id}?h=${caja.dataset.hash}&autoplay=1&title=0&byline=0&portrait=0`;
+      marco.title = caja.dataset.titulo || '';
+      marco.allow = 'autoplay; fullscreen; picture-in-picture';
+      marco.allowFullscreen = true;
+      boton.replaceWith(marco);
+      caja.dataset.vmEnMarcha = '';
+    }, { once: true });
+  });
+</script>
+
+<style is:global>
+  :where(.vm) { position: relative; width: 100%; max-width: 360px; aspect-ratio: 9 / 16; background: var(--d-vm-fondo, #1b1b1b); overflow: hidden; }
+  :where(.vm__poster) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+  :where(.vm__poster img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  :where(.vm__play) { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--d-vm-boton, rgba(255, 255, 255, .94)); color: var(--d-vm-icono, #111); transition: scale .25s ease; }
+  :where(.vm__play svg) { margin-left: 3px; }
+  :where(.vm__poster:hover .vm__play) { scale: 1.06; }
+  :where(.vm__poster:focus-visible) { outline: 2px solid currentColor; outline-offset: -6px; }
+  :where(.vm__marco) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  @media (prefers-reduced-motion: reduce) { :where(.vm__play) { transition: none; } }
+</style>

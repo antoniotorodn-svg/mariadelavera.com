@@ -11,6 +11,8 @@ import '@fontsource/libre-caslon-text/400-italic.css';
 import '@fontsource-variable/libre-franklin';
 import Diseno from '../layouts/Diseno.astro';
 import Reserva from '../components/diseno/Reserva.astro';
+import Resenas from '../components/diseno/Resenas.astro';
+import VideoMaria from '../components/diseno/VideoMaria.astro';
 import Plato from '../components/diseno/p1/Plato.astro';
 import { plato } from '../data/platos';
 import { marca, hero, proceso, prueba, precios, valores, sobreMi, material, faq, resenas, lugar, seo, cierre, reserva, legales, copy } from '../data/landing';
@@ -113,6 +115,7 @@ const [direccionCalle, ...direccionResto] = lugar.direccion.split(`, ${lugar.sit
           <p class="voz__nota"><span class="estrellas" aria-hidden="true">★★★★★</span> <b>{hero.google.nota}</b> {hero.google.texto}</p>
           <p>{resenas.texto} <a href={resenas.enlace} target="_blank" rel="noopener" class="enlace enlace--t">{resenas.enlaceTexto}</a>.</p>
         </div>
+        <Resenas max={6} />
       </div>
     </section>
 
@@ -181,10 +184,8 @@ const [direccionCalle, ...direccionResto] = lugar.direccion.split(`, ${lugar.sit
       <div class="caja sobre__caja">
         <h2 data-lineas>{sobreMi.titulo}</h2>
         <p class="sobre__sub">{sobreMi.sub}</p>
-        <figure class="sobre__foto">
-          <img src={marca.foto} alt={`${marca.nombreCompleto}, dietista-nutricionista colegiada en Boadilla del Monte`} width="200" height="200" loading="lazy" decoding="async" />
-          <figcaption><h3>{marca.nombreCompleto}</h3><span>{sobreMi.rol}</span></figcaption>
-        </figure>
+        <div class="sobre__video"><VideoMaria /></div>
+        <div class="sobre__firma"><h3>{marca.nombreCompleto}</h3><span>{sobreMi.rol}</span></div>
         <p class="sobre__lead">{sobreMi.parrafos[0]}</p>
         <div class="sobre__cols">{sobreMi.parrafos.slice(1).map(p => <p>{p}</p>)}</div>
       </div>
@@ -421,6 +422,23 @@ const [direccionCalle, ...direccionResto] = lugar.direccion.split(`, ${lugar.sit
   .voz__nota { margin-top: 14px; font-size: 14.5px; color: var(--gris); }
   .voz__nota b { color: var(--tinta); font-weight: 600; }
   .voz__pie p:last-child { margin-top: 10px; max-width: 40ch; }
+  /* Reseñas reales (componente común; los <li> los pinta su guion): cartas de lectores,
+     en dos columnas de periódico con filetes. Sin lista, la sección queda como estaba;
+     con ella (.con-resenas, que pone el guion), el titular pasa a la izquierda y cuelga. */
+  .voz :global(.rs) { grid-column: 1 / 13; margin-top: clamp(40px, 6vw, 84px); border-top: 1px solid var(--tinta); }
+  .voz:global(.con-resenas) .voz__pie { grid-column: 1 / 5; grid-row: 2; align-self: start; position: sticky; top: calc(var(--cab) + 28px); }
+  .voz:global(.con-resenas) :global(.rs) { grid-column: 6 / 13; grid-row: 2; }
+  .voz :global(.rs__lista) { display: block; columns: 2; column-gap: clamp(28px, 3.6vw, 60px); }
+  .voz :global(.rs__item) { break-inside: avoid; display: flex; flex-direction: column; gap: 12px; padding: 22px 0 26px; border-bottom: 1px solid var(--linea); }
+  .voz :global(.rs__estrellas) { color: var(--teja); font-size: 11.5px; letter-spacing: .14em; }
+  .voz :global(.rs__texto) { font: 400 clamp(1rem, 1.2vw, 1.09rem)/1.58 var(--texto); color: var(--tinta); text-wrap: pretty; }
+  .voz :global(.rs__pie) { margin-top: 2px; gap: 2px 12px; font-size: 13.5px; line-height: 1.4; }
+  .voz :global(.rs__nombre) { font-weight: 600; color: var(--tinta); }
+  .voz :global(.rs__meta) { color: var(--gris); }
+  /* una sola reseña: a toda la medida y con cuerpo de entradilla */
+  .voz :global(.rs[data-rs-n="1"] .rs__lista) { columns: 1; }
+  .voz :global(.rs[data-rs-n="1"] .rs__item) { border-bottom: 0; padding-bottom: 0; }
+  .voz :global(.rs[data-rs-n="1"] .rs__texto) { font-size: clamp(1.2rem, 1.75vw, 1.55rem); line-height: 1.42; max-width: 34em; }
 
   /* ── Precios ── */
   .carta { padding-block: clamp(64px, 8vw, 120px) clamp(80px, 10vw, 150px); }
@@ -479,13 +497,17 @@ const [direccionCalle, ...direccionResto] = lugar.direccion.split(`, ${lugar.sit
   .sobre__caja { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--hueco); border-top: 1px solid var(--tinta); padding-top: clamp(28px, 3.4vw, 48px); }
   .sobre__caja h2 { grid-column: 1 / 9; }
   .sobre__sub { grid-column: 9 / 13; align-self: end; padding-bottom: .5em; color: var(--gris); }
-  .sobre__foto { grid-column: 1 / 4; grid-row: 2 / 4; margin-top: clamp(40px, 6vw, 88px); }
-  .sobre__foto img { width: min(190px, 100%); height: auto; aspect-ratio: 1; mix-blend-mode: multiply; }
-  .sobre__foto figcaption { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--linea); max-width: 220px; }
-  .sobre__foto h3 { font: 400 1.2rem/1.2 var(--texto); letter-spacing: -.005em; }
-  .sobre__foto span { display: block; margin-top: 6px; font-size: 13.5px; line-height: 1.4; color: var(--gris); }
-  .sobre__lead { grid-column: 5 / 13; margin-top: clamp(40px, 6vw, 88px); font: 400 clamp(1.4rem, 2.35vw, 2.2rem)/1.28 var(--texto); letter-spacing: -.012em; text-wrap: pretty; }
-  .sobre__cols { grid-column: 5 / 13; display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--hueco); margin-top: clamp(28px, 3.4vw, 48px); color: var(--gris); font-size: 16px; }
+  .sobre__caja { grid-template-rows: auto auto auto 1fr; }
+  /* el vídeo de María (vertical) a la izquierda; a su derecha, el texto y, abajo, a ras del vídeo, su nombre */
+  .sobre__video { grid-column: 1 / 5; grid-row: 2 / 5; margin-top: clamp(40px, 6vw, 88px); --d-vm-fondo: var(--botella); --d-vm-boton: var(--papel); --d-vm-icono: var(--botella); }
+  .sobre__video :global(.vm) { width: min(100%, 320px); max-width: none; border-radius: 2px; color: var(--papel); }
+  .sobre__video :global(.vm__play) { width: 68px; height: 68px; transition: scale .5s var(--sale), background-color .3s; }
+  .sobre__video :global(.vm__poster:hover .vm__play) { scale: 1.08; background: var(--teja-clara); }
+  .sobre__lead { grid-column: 6 / 13; grid-row: 2; margin-top: clamp(40px, 6vw, 88px); font: 400 clamp(1.4rem, 2.35vw, 2.2rem)/1.28 var(--texto); letter-spacing: -.012em; text-wrap: pretty; }
+  .sobre__cols { grid-column: 6 / 13; grid-row: 3; display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--hueco); margin-top: clamp(28px, 3.4vw, 48px); color: var(--gris); font-size: 16px; }
+  .sobre__firma { grid-column: 6 / 13; grid-row: 4; align-self: end; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--tinta); }
+  .sobre__firma h3 { font: 400 1.3rem/1.2 var(--texto); letter-spacing: -.005em; }
+  .sobre__firma span { font-size: 13.5px; line-height: 1.4; color: var(--gris); }
   .sobre__cols p { max-width: 42ch; text-wrap: pretty; }
 
   /* ── Índice del material ── */
@@ -620,6 +642,10 @@ const [direccionCalle, ...direccionResto] = lugar.direccion.split(`, ${lugar.sit
     .voz__caja, .carta__caja, .cita__cab, .porque__caja, .sobre__caja, .indice__cab, .dudas__cab, .colofon__caja, .pie__caja { display: block; }
     .voz__frase { font-size: clamp(2.4rem, 11.6vw, 3.4rem); }
     .voz__pie { margin-left: 18%; }
+    .voz:global(.con-resenas) .voz__pie { position: static; margin-left: 0; }
+    .voz :global(.rs) { margin-top: 36px; }
+    .voz :global(.rs__lista) { columns: 1; }
+    .voz :global(.rs__texto) { font-size: 1.03rem; }
 
     .carta__cab { position: static; margin-bottom: 30px; }
     .carta__cab p { max-width: none; }
@@ -639,9 +665,10 @@ const [direccionCalle, ...direccionResto] = lugar.direccion.split(`, ${lugar.sit
     .porque__lista p { max-width: none; }
 
     .sobre__sub { margin-top: 14px; padding: 0; }
-    .sobre__foto { display: flex; align-items: flex-end; gap: 18px; margin-top: 36px; }
-    .sobre__foto img { width: 132px; flex: none; }
-    .sobre__foto figcaption { margin: 0 0 10px; }
+    .sobre__video { margin-top: 34px; }
+    .sobre__video :global(.vm) { width: min(70vw, 300px); }
+    .sobre__firma { display: block; margin-top: 16px; padding-top: 12px; }
+    .sobre__firma span { display: block; margin-top: 4px; }
     .sobre__lead { margin-top: 28px; }
     .sobre__cols { display: block; }
     .sobre__cols p { max-width: none; }

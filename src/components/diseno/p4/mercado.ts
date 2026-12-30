@@ -62,6 +62,16 @@ raiz.addEventListener('focusin', (e) => {
   if (sig && marcas.get(sig)!.getBoundingClientRect().top < innerHeight * 0.5) window.scrollTo({ top: destino(el), behavior: 'auto' });
 });
 
+// ── Reseñas: llegan del panel después de cargar. Según lo que ocupa cada una,
+// la corta va en letra grande y la larga un punto menor (ritmo entre columnas).
+const tallaResenas = () => $$('.rs__item').forEach((li) => {
+  const n = (li.querySelector('.rs__texto')?.textContent || '').length;
+  li.classList.toggle('es-corta', n <= 110);
+  li.classList.toggle('es-larga', n > 280);
+});
+document.addEventListener('rs:lista', tallaResenas);
+tallaResenas();
+
 // ── Dos etiquetas flotantes al dejar atrás el primer mantel: el nombre (vuelve
 // arriba) y el botón de cita. La de cita se quita mientras se ve el calendario;
 // las dos, en el pie y al paso de la cinta. Sobre berenjena se ponen en claro.
