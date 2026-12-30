@@ -34,16 +34,11 @@ const defaultSchema = {
   "email": "nutricionista.mariadelavera@gmail.com",
   "address": {
     "@type": "PostalAddress",
-    "streetAddress": "Av. Siglo XXI, 13, local 13/14, Centro Médico Arboleda",
+    "streetAddress": "Av. Siglo XXI, 20, locales 3 y 4, Solcan Dental",
     "addressLocality": "Boadilla del Monte",
     "addressRegion": "Madrid",
     "postalCode": "28660",
     "addressCountry": "ES"
-  },
-  "geo": {
-    "@type": "GeoCoordinates",
-    "latitude": "40.4021",
-    "longitude": "-3.8777"
   },
   "priceRange": "55€ - 160€",
   "paymentAccepted": "Cash, Credit Card, Bizum",
@@ -74,8 +69,6 @@ const schemas = schema ? [defaultSchema, schema] : [defaultSchema];
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <!-- Web sin indexar (25-nov-2026): también va en la cabecera X-Robots-Tag (vercel.json). -->
-  <meta name="robots" content="noindex, nofollow">
 
   <!-- SEO Principal -->
   <title>{title}</title>
