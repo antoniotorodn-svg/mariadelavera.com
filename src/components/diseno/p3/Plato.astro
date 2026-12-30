@@ -1,0 +1,20 @@
+---
+// Un plato «bajo su foco»: la foto cenital se funde con la oscuridad por los
+// bordes (máscara radial), como una mesa iluminada desde arriba.
+import { imgPlato, plato } from '../../../data/platos';
+interface Props {
+  slug: string;
+  sizes?: string;
+  class?: string;
+  lazy?: boolean;
+  /** Decorativo: sin texto alternativo. */
+  decor?: boolean;
+  /** Imagen principal del primer pantallazo. */
+  alta?: boolean;
+}
+const { slug, sizes = '(max-width: 860px) 82vw, 520px', class: cls, lazy = true, decor = false, alta = false } = Astro.props;
+const a = imgPlato(slug, sizes);
+---
+<figure class:list={['pl', cls]}>
+  <img {...a} alt={decor ? '' : plato(slug).nombre} loading={lazy ? 'lazy' : 'eager'} decoding="async" fetchpriority={alta ? 'high' : undefined} />
+</figure>

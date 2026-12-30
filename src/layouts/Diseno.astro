@@ -1,0 +1,37 @@
+---
+// Armazón de las cinco propuestas de diseño (/1 … /5). Cada una trae sus
+// tipografías y sus estilos; aquí solo va lo común. Sin indexar.
+import Selector from '../components/diseno/Selector.astro';
+interface Props { n: number; nombre: string }
+const { n, nombre } = Astro.props;
+---
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>{`Propuesta ${n} · ${nombre} — María De la Vera, nutricionista en Boadilla del Monte`}</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+</head>
+<body>
+  <slot />
+  <Selector actual={n} nombre={nombre} />
+</body>
+</html>
+
+<style is:global>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 84px; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: hidden; }
+  h1, h2, h3, h4, p, ul, ol, figure, blockquote { margin: 0; }
+  ul, ol { padding: 0; list-style: none; }
+  img, iframe { max-width: 100%; display: block; }
+  a { color: inherit; }
+  summary { cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>

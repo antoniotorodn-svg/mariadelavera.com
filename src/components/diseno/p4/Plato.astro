@@ -1,0 +1,30 @@
+---
+// Un plato real, recortado por su borde (el único círculo de la propuesta 4).
+// Capas, de fuera adentro: .plato (sitio y zona del ratón) > __entra (entra
+// rodando, con muelle) > __gira (gira despacio con el scroll) > __toca (se
+// levanta al pasar el ratón) > __disco (recorte) > foto.
+import { imgPlato, plato as datos } from '../../../data/platos';
+import { recorte } from './recortes';
+interface Props {
+  slug: string;
+  class?: string;
+  desde?: 'izq' | 'der';
+  sentido?: 1 | -1;
+  sizes?: string;
+  principal?: boolean;
+  quieto?: boolean;
+}
+const { slug, class: clase, desde = 'der', sentido = 1, sizes = '(max-width: 899px) 90vw, 760px', principal = false, quieto = false } = Astro.props;
+const img = imgPlato(slug, sizes);
+---
+<div class:list={['plato', clase]} data-plato={quieto ? 'quieto' : ''} data-desde={desde}>
+  <div class="plato__entra">
+    <div class="plato__gira" data-giro={sentido}>
+      <div class="plato__toca">
+        <div class="plato__disco">
+          <img {...img} alt={datos(slug).nombre} style={recorte(slug)} loading={principal ? 'eager' : 'lazy'} fetchpriority={principal ? 'high' : undefined} decoding="async" />
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

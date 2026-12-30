@@ -1,0 +1,787 @@
+---
+// Propuesta 5 · Retícula: escuela suiza y catálogo de museo. Blanco, negro y el
+// amarillo de la marca como bloque plano. Doce columnas a la vista en la
+// composición, filetes de 1 px, Archivo en pesos 400-500. El momento de autor
+// es la rejilla de platos: un plato a gran tamaño que, al bajar, resulta ser
+// una casilla de una rejilla exacta de 4×3.
+// Movimiento: Motion (scroll, inView, animate, hover) + Lenis en escritorio.
+import '@fontsource-variable/archivo/wdth.css';
+import Diseno from '../layouts/Diseno.astro';
+import Reserva from '../components/diseno/Reserva.astro';
+import Marca from '../components/diseno/p5/Marca.astro';
+import Flecha from '../components/diseno/p5/Flecha.astro';
+import { marca, hero, proceso, prueba, precios, valores, sobreMi, material, faq, resenas, lugar, seo, cierre, reserva, legales, copy } from '../data/landing';
+import { platos, plato, fotoPlato, imgPlato } from '../data/platos';
+
+const indice = [
+  ['proceso', 'Proceso'], ['precios', 'Precios'], ['reservar', 'Reservar'], ['por-que', 'Por qué'],
+  ['sobre-mi', 'Sobre María'], ['material', 'Material'], ['faq', 'Preguntas'], ['donde', 'Dónde'],
+];
+
+// La rejilla: tres filas (desayuno, comida, cena) de cuatro platos. En móvil se
+// ven los dos primeros de cada fila. El foco es el plato con el que arranca el zoom.
+const platoHero = plato('tostadas-con-guacamole-y-huevo');
+const FOCO = 'ensalada-nicoise';
+const rejilla = [
+  { toma: 'Desayuno', slugs: ['porridge-de-avena-con-platano-y-crema-de-cacahuete', 'bowl-de-frutas-con-yogur', 'tostas-de-salmon-ahumado', 'huevos-revueltos-con-salmon-y-tosta'] },
+  { toma: 'Comida', slugs: ['arroz-con-gambas-al-ajillo', FOCO, 'espaguetis-con-gambas', 'pollo-con-quinoa-y-tomate'] },
+  { toma: 'Cena', slugs: ['salmon-a-la-plancha-con-rucula', 'salmorejo-completo', 'frittata-de-calabacin', 'merluza-con-patatas'] },
+];
+
+// Los platos que no salen ni en la portada ni en la rejilla van en la tira del cierre.
+const usados = new Set([platoHero.slug, ...rejilla.flatMap((f) => f.slugs)]);
+const resto = platos.filter((p) => !usados.has(p.slug));
+
+// «Primera consulta pareja: 110€» → nombre, precio y nota.
+const parejas = precios.parejas.precios.split(' · ').map((x) => {
+  const m = x.match(/^(.*?):\s*(\S+)(?:\s*\((.*)\))?$/);
+  return m ? { nombre: m[1], precio: m[2], nota: m[3] || '' } : { nombre: x, precio: '', nota: '' };
+});
+const euros = (p: string) => p.replace('€', '');
+// El titular es el nombre, en dos líneas: «María» / «De la Vera».
+const [nombre1, ...nombreResto] = marca.nombre.split(' ');
+const nombre2 = nombreResto.join(' ');
+---
+<Diseno n={5} nombre="Retícula">
+<div class="d5" id="top">
+
+  <header class="lado">
+    <a href="#top" class="lado__m"><span class="lado__nom"><span>{marca.nombre}</span></span><small>{marca.titulo}</small></a>
+    <nav class="lado__nav" aria-label="Secciones">
+      <span class="lado__regla" aria-hidden="true"><i data-avance-v></i></span>
+      <ol>
+        {indice.map(([id, t]) => <li><a href={`#${id}`} data-ind={id}><span class="lado__t"><i aria-hidden="true"></i>{t}</span></a></li>)}
+      </ol>
+    </nav>
+    <span class="lado__actual" aria-hidden="true" data-actual></span>
+    <div class="lado__pie">
+      <a href="#reservar" class="btn btn--lado">Pedir cita<Flecha /></a>
+      <a href={lugar.tel} class="lado__tel">{lugar.telefonoCorto}</a>
+    </div>
+    <span class="lado__avance" aria-hidden="true"><i data-avance-h></i></span>
+  </header>
+
+  <main>
+    <!-- Portada -->
+    <section class="hero">
+      <ul class="hero__sello">
+        {hero.confianza.map((c) => <li>{c}</li>)}
+        <li class="hero__nota"><b>{hero.google.nota}</b> <span role="img" aria-label="5 estrellas">★★★★★</span> <em>{hero.google.texto.split(' · ').map((t, i) => <Fragment>{i > 0 && ' · '}<span class="nb">{t}</span></Fragment>)}</em></li>
+      </ul>
+      <h1 class="hero__h1">
+        <span class="hero__nombre">
+          <span class="l" style="--i:0"><span class="l__i">{nombre1}</span></span>{' '}
+          <span class="l" style="--i:1"><span class="l__i">{nombre2}</span></span>
+        </span>{' '}
+        <span class="hero__clave l" style="--i:2"><span class="l__i"><Marca t={hero.h1} k="Boadilla del Monte" /></span></span>
+      </h1>
+      <figure class="hero__plato">
+        <div class="hero__caja">
+          <div class="hero__marco">
+            <img {...imgPlato(platoHero.slug, '(max-width: 699px) 72vw, (max-width: 1079px) 38vw, 31vw')} alt={`${platoHero.nombre}, un plato de los planes de María De la Vera`} fetchpriority="high" decoding="async" />
+          </div>
+        </div>
+        <figcaption><span class="rot">Desayuno</span>{platoHero.nombre}</figcaption>
+      </figure>
+      <div class="hero__intro">
+        <span class="duo hero__maria"><img src={marca.foto} alt={`${marca.nombreCompleto}, dietista-nutricionista colegiada`} width="200" height="200" /></span>
+        <p class="hero__p">{hero.texto}</p>
+        <p class="hero__sigue">{hero.sigue}</p>
+        <div class="hero__cta">
+          <a href="#reservar" class="btn">Reservar primera consulta<Flecha /></a>
+          <a href="#precios" class="enl">Ver precios</a>
+        </div>
+      </div>
+      <ul class="hero__benef">
+        {hero.beneficios.map((b) => <li>{b}</li>)}
+      </ul>
+    </section>
+
+    <!-- Momento de autor: un plato que resulta ser una casilla de la rejilla -->
+    <section class="zoom" aria-label="Platos de los planes">
+      <div class="zoom__via">
+        <div class="zoom__pin">
+          <div class="zoom__marco">
+            <ul class="zoom__rejilla">
+              {rejilla.flatMap((f, fi) => f.slugs.map((s, ci) => (
+                <li class:list={['zoom__c', { 'es-foco': s === FOCO, 'solo-pc': ci > 1 }]} data-f={fi} data-c={ci} data-p={s}>
+                  {s === FOCO
+                    ? <img {...imgPlato(s, '(max-width: 699px) 90vw, 760px')} alt={plato(s).nombre} loading="lazy" decoding="async" />
+                    : <img src={fotoPlato(s, 480)} width="480" height="480" alt={plato(s).nombre} loading="lazy" decoding="async" />}
+                </li>
+              )))}
+            </ul>
+          </div>
+          <div class="zoom__leyenda">
+            {rejilla.map((f) => (
+              <div class="zoom__toma">
+                <p class="rot">{f.toma}</p>
+                <ul>{f.slugs.map((s, ci) => <li class:list={{ 'solo-pc': ci > 1 }} data-p={s}><span>{plato(s).nombre}</span></li>)}</ul>
+              </div>
+            ))}
+          </div>
+          <p class="zoom__ficha" aria-hidden="true"><span class="rot">Comida</span>{plato(FOCO).nombre}</p>
+        </div>
+      </div>
+      <p class="lema" data-lineas><Marca t={hero.lema} k="prohibido" /></p>
+    </section>
+
+    <!-- Proceso -->
+    <section class="sec proceso" id="proceso">
+      <div class="proceso__c">
+      <h2 class="proceso__h" data-lineas>¿Cómo es el proceso?</h2>
+      <ol class="pasos" data-pasos>
+        {proceso.map((p, i) => (
+          <li>
+            <span class="pasos__n" aria-hidden="true">{i + 1}</span>
+            <h3>{p.titulo}</h3>
+            <p>{p.texto}</p>
+          </li>
+        ))}
+      </ol>
+      </div>
+      <p class="frase" data-lineas><Marca t={prueba} k="700 historias" /></p>
+    </section>
+
+    <!-- Precios: tabla tipográfica -->
+    <section class="sec precios" id="precios">
+      <header class="cab">
+        <h2 data-lineas>Precios</h2>
+        <p>{precios.sub}</p>
+      </header>
+      <div class="tabla" data-tabla>
+        <i class="tabla__cursor" aria-hidden="true"></i>
+        <div class="tabla__cabeza rot" aria-hidden="true"><span>Modalidad</span><span>Incluye</span><span>Precio</span></div>
+        <p class="tabla__grupo"><span class="rot">Individual</span></p>
+        {precios.planes.map((pl) => (
+          <a href="#reservar" data-rv-ir="individual" class:list={['fila', { 'fila--bono': pl.destacado }]}>
+            <div class="fila__n"><h3>{pl.titulo}</h3><p>{pl.texto}</p></div>
+            <ul class="fila__i">{pl.incluye.map((x) => <li>{x}</li>)}</ul>
+            <p class="fila__p">
+              {pl.antes && <s>{pl.antes}</s>}
+              <b>{euros(pl.precio)}<span>€</span></b>
+              {pl.ahorro && <small>Ahorro {pl.ahorro}</small>}
+            </p>
+          </a>
+        ))}
+        <p class="tabla__grupo"><span class="rot">En pareja</span><span class="tabla__nota">{precios.parejas.texto}</span></p>
+        {parejas.map((p) => (
+          <a href="#reservar" data-rv-ir="pareja" class="fila fila--corta">
+            <div class="fila__n"><h3>{p.nombre}</h3></div>
+            <p class="fila__i fila__i--nota">{p.nota}</p>
+            <p class="fila__p"><b>{euros(p.precio)}<span>€</span></b></p>
+          </a>
+        ))}
+      </div>
+      <div class="precios__pie">
+        <a href="#reservar" class="btn" data-rv-ir="individual">Reservar primera consulta<Flecha /></a>
+        <a href="#reservar" class="enl" data-rv-ir="pareja">{precios.parejas.boton}</a>
+      </div>
+    </section>
+
+    <!-- Reserva -->
+    <section class="sec reservar" id="reservar">
+      <header class="cab">
+        <h2 data-lineas>{reserva.titulo}</h2>
+        <p>{reserva.sub}</p>
+      </header>
+      <div class="reservar__c"><Reserva /></div>
+    </section>
+
+    <!-- Por qué -->
+    <section class="sec porque" id="por-que">
+      <h2 data-lineas>¿Por qué elegir <span class="am"><i aria-hidden="true"></i>mi consulta</span>?</h2>
+      <div class="cruz" data-cruz>
+        <ul>
+          {valores.map((v) => <li><h3>{v.titulo}</h3><p>{v.texto}</p></li>)}
+        </ul>
+        <i class="cruz__h" aria-hidden="true"></i><i class="cruz__v" aria-hidden="true"></i>
+      </div>
+    </section>
+
+    <!-- Sobre María -->
+    <section class="sec sobre" id="sobre-mi">
+      <h2 data-lineas>{sobreMi.titulo}</h2>
+      <p class="sobre__sub">{sobreMi.sub}</p>
+      <figure class="sobre__foto">
+        <div class="duo"><img src={marca.foto} alt={`${marca.nombreCompleto}, nutricionista en Boadilla del Monte`} width="200" height="200" loading="lazy" decoding="async" /></div>
+        <figcaption><h3>{marca.nombreCompleto}</h3><span>{sobreMi.rol}</span></figcaption>
+      </figure>
+      <p class="sobre__lead">{sobreMi.parrafos[0]}</p>
+      <div class="sobre__cols">{sobreMi.parrafos.slice(1).map((p) => <p>{p}</p>)}</div>
+    </section>
+
+    <!-- Material formativo: lista de catálogo -->
+    <section class="sec material" id="material">
+      <header class="material__cab">
+        <h2 data-lineas>{material.titulo}</h2>
+        <p>{material.sub}</p>
+      </header>
+      <ol class="cat">
+        {material.temas.map((t) => <li><h3><span>{t.titulo}</span></h3><p>{t.texto}</p></li>)}
+      </ol>
+    </section>
+
+    <!-- Preguntas -->
+    <section class="sec faq" id="faq">
+      <header class="faq__cab">
+        <h2 data-lineas>{faq.titulo}</h2>
+        <p>{faq.sub}</p>
+      </header>
+      <div class="faq__l">
+        {faq.items.map((f, i) => (
+          <details name="d5-faq" open={i === 0}>
+            <summary><span>{f.p}</span><i class="mas" aria-hidden="true"></i></summary>
+            <p>{f.r}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <!-- Reseñas: el bloque amarillo -->
+    <section class="resenas" id="resenas" data-barre>
+      <i class="resenas__f" aria-hidden="true"></i>
+      <h2 data-lineas>{resenas.titulo}</h2>
+      <p class="resenas__nota"><b>{hero.google.nota}</b><span role="img" aria-label="5 estrellas">★★★★★</span>{hero.google.texto}</p>
+      <p class="resenas__p">{resenas.texto} <a href={resenas.enlace} target="_blank" rel="noopener">{resenas.enlaceTexto}</a>.</p>
+    </section>
+
+    <!-- Dónde -->
+    <section class="sec donde" id="donde">
+      <div class="donde__mapa">
+        <iframe src={lugar.mapa} title={lugar.mapaTitulo} loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+      <div class="donde__txt">
+        <h2 data-lineas>{lugar.titulo}</h2>
+        <dl>
+          <div><dt class="rot">Dirección</dt><dd>{lugar.direccion}</dd></div>
+          <div><dt class="rot">Teléfono</dt><dd><a href={lugar.tel}>{lugar.telefono}</a></dd></div>
+          <div><dt class="rot">Horario</dt><dd>{lugar.horario}</dd></div>
+        </dl>
+        <div class="donde__cta">
+          <a href={lugar.tel} class="btn">Llamar al {lugar.telefonoCorto}<Flecha /></a>
+          <a href={lugar.whatsapp} class="enl" target="_blank" rel="noopener">WhatsApp</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Texto de la consulta -->
+    <section class="sec seo">
+      <h2>{seo.titulo}</h2>
+      <div class="seo__c">{seo.parrafos.map((p) => <p>{p}</p>)}</div>
+    </section>
+
+    <!-- Cierre -->
+    <section class="cierre">
+      <div class="tira" data-tira>
+        <ul class="tira__c">
+          {resto.map((p) => <li><img src={fotoPlato(p.slug, 480)} width="480" height="480" alt={p.nombre} loading="lazy" decoding="async" /></li>)}
+        </ul>
+      </div>
+      <h2 data-lineas>¿Damos el <span class="am"><i aria-hidden="true"></i>primer paso</span>?</h2>
+      <p>{cierre.texto}</p>
+      <a href="#reservar" class="btn btn--g">{cierre.boton}<Flecha /></a>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <p class="pie__m">{marca.nombre}<span>{marca.titulo} · Col. {marca.colegiada}</span></p>
+    <ul class="pie__c">
+      <li><a href={lugar.tel}>{lugar.telefono}</a></li>
+      <li><a href={lugar.whatsapp} target="_blank" rel="noopener">WhatsApp</a></li>
+      <li><a href={`mailto:${lugar.email}`}>{lugar.email}</a></li>
+    </ul>
+    <ul class="pie__l">{legales.map((l) => <li><a href={l.href}>{l.texto}</a></li>)}</ul>
+    <p class="pie__copy">{copy}</p>
+  </footer>
+</div>
+</Diseno>
+
+<script>
+  import '../components/diseno/p5/reticula';
+</script>
+<noscript><style>.d5 .lado .lado__nom > span { transform: none !important; animation: none !important; } .d5 .lado .lado__m small { animation: none !important; }</style></noscript>
+
+<style is:global>
+  /* Todo va bajo .d5: la hoja solo se carga en esta página. */
+  body { background: #fff; }
+  html:root { scroll-padding-top: 28px; }
+  html.lenis, html.lenis body { height: auto; }
+  html.lenis { scroll-behavior: auto !important; }
+  .lenis.lenis-stopped { overflow: clip; }
+
+  .d5 {
+    --tinta: #111; --gris: #595959; --hilo: #d9d9d5; --am: #F5B800; --am-2: #E2A900; --piedra: #ece5da;
+    --m: clamp(20px, 2.8vw, 44px); --g: clamp(12px, 1.5vw, 24px);
+    --ease: cubic-bezier(.16, 1, .3, 1);
+    --h1: clamp(52px, 11vw, 200px); --clave: clamp(22px, 2.35vw, 44px); --hm: clamp(28px, 4.2vh, 64px);
+    --d-surface: #fff; --d-line: #111; --d-radius: 0px; --d-radius-sm: 0px; --d-pill: 0px; --d-shadow: none;
+    --d-font: 'Archivo Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif; --d-display: var(--d-font);
+    --d-ink: var(--tinta); --d-muted: var(--gris); --d-accent: var(--am); --d-accent-2: var(--am-2); --d-on-accent: #111;
+    --d-kicker: #111; --d-soft: #fff; --d-link: #111;
+    font: 400 17px/1.5 var(--d-font); color: var(--tinta);
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--g); padding-inline: var(--m);
+    interpolate-size: allow-keywords;
+  }
+  .d5 ::selection { background: var(--am); color: #111; }
+  .d5 :focus-visible { outline: 2px solid #111; outline-offset: 3px; }
+  .d5 :is(h1, h2, h3) { font-weight: 480; letter-spacing: -.025em; line-height: 1; text-wrap: balance; }
+  .d5 h2 { font-size: clamp(34px, 4.5vw, 70px); font-stretch: 96%; letter-spacing: -.028em; }
+  .d5 h3 { font-size: 22px; line-height: 1.15; letter-spacing: -.015em; }
+  .d5 .rot { font-size: 13px; font-weight: 500; letter-spacing: 0; line-height: 1.3; }
+
+  /* Bloque amarillo detrás de una palabra clave */
+  .d5 .am { position: relative; display: inline-block; white-space: nowrap; isolation: isolate; padding-inline: .1em; margin-inline: -.03em; }
+  .d5 .am > i { position: absolute; inset: .06em 0 -.02em; background: var(--am); z-index: -1; }
+  /* Palabras con máscara (las parte el script) */
+  .d5 .w { display: inline-block; clip-path: inset(-.12em -.5em -.24em -.2em); }
+  .d5 .w__i { display: inline-block; }
+
+  /* Fotos de María: dos tintas */
+  .d5 .duo { display: block; background: var(--am); }
+  .d5 .duo img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; mix-blend-mode: multiply; filter: grayscale(1) contrast(1.14); }
+
+  /* Botones y enlaces */
+  .d5 .btn {
+    position: relative; isolation: isolate; overflow: clip; display: inline-flex; align-items: center; justify-content: space-between; gap: 18px;
+    min-height: 54px; padding: 0 22px; background: var(--am); color: #111; font-weight: 500; font-size: 16px; line-height: 1.1; text-decoration: none;
+    transition: color .25s;
+  }
+  .d5 .btn::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #111; transform: scaleX(0); transform-origin: right; transition: transform .5s var(--ease); }
+  .d5 .btn:hover, .d5 .btn:focus-visible { color: #fff; }
+  .d5 .btn:hover::before, .d5 .btn:focus-visible::before { transform: scaleX(1); transform-origin: left; }
+  .d5 .btn:active::before { background: #333; }
+  .d5 .fl { flex: none; transition: transform .5s var(--ease); }
+  .d5 .btn:hover .fl { transform: translateX(5px); }
+  .d5 .btn--g { min-height: 64px; padding: 0 28px; font-size: 18px; }
+  .d5 .enl { position: relative; isolation: isolate; display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+  .d5 .enl::before { content: ''; position: absolute; inset: 8px -6px; z-index: -1; background: var(--am); transform: scaleX(0); transform-origin: left; transition: transform .45s var(--ease); }
+  .d5 .enl:hover::before, .d5 .enl:focus-visible::before { transform: scaleX(1); }
+
+  /* ───────── Índice lateral ───────── */
+  .d5 .lado { grid-column: 1 / span 2; grid-row: 1; position: sticky; top: 0; align-self: start; height: 100vh; height: 100dvh; display: flex; flex-direction: column; padding-block: 28px 30px; z-index: 30; }
+  .d5 .lado__m { font-size: 19px; font-weight: 500; line-height: 1.12; letter-spacing: -.015em; text-decoration: none; }
+  .d5 .lado__m small { display: block; margin-top: 6px; font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--gris); transition: transform .7s var(--ease); }
+  .d5 .lado__nom { display: block; clip-path: inset(-2px -4px); }
+  .d5 .lado__nom > span { display: block; transition: transform .7s var(--ease); }
+  /* En la portada el titular ya es el nombre: aquí queda solo el oficio, a la altura de la tira.
+     Es también el estado de partida hasta que el script decide; si no llega, a los 2,5 s sale el nombre. */
+  .d5 .lado.en-hero .lado__nom > span, .d5 .lado:not(.lado--js) .lado__nom > span { transform: translateY(125%); }
+  .d5 .lado.en-hero .lado__m small, .d5 .lado:not(.lado--js) .lado__m small { transform: translateY(-13px); }
+  .d5 .lado:not(.lado--js) :is(.lado__nom > span, .lado__m small) { animation: d5-llega 0s 2.5s forwards; }
+  @media (prefers-reduced-motion: reduce) { .d5 .lado:not(.lado--js) :is(.lado__nom > span, .lado__m small) { transform: none; } }
+  .d5 .lado__nav { position: relative; margin-block: auto; padding-left: 16px; }
+  .d5 .lado__regla { position: absolute; left: 0; top: 6px; bottom: 6px; width: 1px; background: var(--hilo); }
+  .d5 .lado__regla i { position: absolute; inset: 0; background: #111; transform: scaleY(0); transform-origin: top; }
+  .d5 .lado__nav a { display: block; padding: 6px 0; font-size: 14px; line-height: 1.3; color: var(--gris); text-decoration: none; transition: color .2s; }
+  .d5 .lado__nav a:hover, .d5 .lado__nav a.is-on { color: #111; }
+  .d5 .lado__t { position: relative; isolation: isolate; display: inline-block; padding: 1px 5px; margin-left: -5px; }
+  .d5 .lado__t i { position: absolute; inset: 0; z-index: -1; background: var(--am); clip-path: inset(0 100% 0 0); transition: clip-path .5s var(--ease); }
+  .d5 .lado__nav a.is-on .lado__t i { clip-path: inset(0 0 0 0); }
+  .d5 .lado__actual, .d5 .lado__avance { display: none; }
+  .d5 .lado__pie { display: grid; gap: 10px; }
+  .d5 .btn--lado { min-height: 48px; padding: 0 16px; font-size: 15px; }
+  .d5 .lado__tel { font-size: 14px; font-variant-numeric: tabular-nums; text-decoration: none; color: var(--gris); padding: 4px 0; }
+  .d5 .lado__tel:hover { color: #111; text-decoration: underline; text-underline-offset: 4px; }
+
+  .d5 main { grid-column: 3 / -1; grid-row: 1; display: grid; grid-template-columns: subgrid; min-width: 0; }
+  .d5 main > section { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-content: start; }
+  .d5 .sec { padding-top: clamp(84px, 12vw, 184px); }
+
+  /* ───────── Portada ───────── */
+  .d5 .hero { position: relative; overflow-y: clip; padding-top: 28px; grid-template-rows: auto auto 1fr auto; min-height: min(100vh, 940px); }
+  .d5 .hero__sello { grid-column: 1 / -1; grid-row: 1; position: relative; z-index: 3; display: grid; grid-template-columns: subgrid; padding-top: 12px; font-size: 13.5px; line-height: 1.35; }
+  .d5 .hero__sello::before { content: ''; position: absolute; left: 0; top: 0; width: 100%; height: 1px; background: #111; transform-origin: left; animation: d5-traza 1.1s var(--ease) both; }
+  .d5 .hero__sello li { grid-column: span 3; }
+  .d5 .hero__sello li:nth-child(3) { grid-column: span 2; }
+  .d5 .hero__sello li.hero__nota { grid-column: span 2; padding-left: 14px; }
+  .d5 .hero__nota b { font-weight: 500; }
+  .d5 .hero__nota span { letter-spacing: .08em; }
+  .d5 .hero__nota em { display: block; font-style: normal; }
+  .d5 .hero__nota em .nb { white-space: nowrap; letter-spacing: 0; }
+  .d5 .hero__h1 { grid-column: 1 / span 6; grid-row: 2; margin-top: var(--hm); position: relative; z-index: 2; font-weight: 470; }
+  .d5 .hero__nombre { display: block; font-size: var(--h1); font-stretch: 94%; line-height: .95; letter-spacing: -.036em; }
+  .d5 .hero__clave { margin-top: calc(var(--h1) * .19); font-size: var(--clave); font-stretch: 98%; font-weight: 450; line-height: 1.1; letter-spacing: -.02em; text-wrap: balance; }
+  .d5 .l { display: block; clip-path: inset(-.1em -1em -.18em -1em); }
+  .d5 .l__i { display: block; animation: d5-sube 1.1s var(--ease) both; animation-delay: calc(var(--i) * 95ms + 60ms); }
+  .d5 .hero__h1 .am > i { animation: d5-barre .85s var(--ease) both; animation-delay: .9s; }
+  .d5 .hero__plato { grid-column: 7 / -1; grid-row: 2 / span 2; align-self: start; margin-top: calc(var(--hm) + var(--h1) * .97); position: relative; z-index: 1; }
+  /* El bloque amarillo: de la mitad del plato hacia arriba y hasta el borde derecho de la página */
+  .d5 .hero__caja { position: relative; isolation: isolate; }
+  .d5 .hero__caja::before { content: ''; position: absolute; z-index: -1; left: calc(50% + var(--g) / 2); right: calc(-1 * var(--m)); top: -200vh; bottom: 50%; background: var(--am); animation: d5-barre-d 1s var(--ease) both; }
+  .d5 .hero__marco { aspect-ratio: 1; overflow: clip; background: var(--piedra); animation: d5-baja 1.25s var(--ease) .18s both; }
+  .d5 .hero__marco img { width: 100%; height: 100%; object-fit: cover; animation: d5-acerca 1.8s var(--ease) .18s both; }
+  .d5 .hero__plato figcaption { display: flex; gap: 14px; align-items: baseline; margin-top: 10px; font-size: 13.5px; color: var(--gris); }
+  .d5 .hero__plato figcaption .rot { color: #111; }
+  .d5 .hero__intro { grid-column: 1 / span 5; grid-row: 3; align-self: end; display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: var(--g); padding-top: 28px; padding-bottom: 30px; }
+  .d5 .hero__maria { width: 96px; height: 96px; grid-row: span 3; }
+  .d5 .hero__intro > :not(.duo) { grid-column: 2; }
+  .d5 .hero__p { max-width: 48ch; }
+  .d5 .hero__sigue { margin-top: 10px; color: var(--gris); }
+  .d5 .hero__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; margin-top: 26px; }
+  .d5 .hero__benef { grid-column: 1 / -1; grid-row: 4; display: grid; grid-template-columns: subgrid; border-top: 1px solid #111; }
+  .d5 .hero__benef li { grid-column: span 3; padding: 13px 0 16px; font-size: 15px; font-weight: 500; }
+  .d5 .hero__benef li:nth-child(3) { grid-column: span 4; }
+
+  @keyframes d5-sube { from { transform: translateY(120%); } to { transform: none; } }
+  @keyframes d5-barre { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes d5-barre-d { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes d5-llega { to { transform: none; } }
+  @keyframes d5-se-va { to { transform: translateY(-140%); } }
+  @keyframes d5-baja { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes d5-acerca { from { transform: scale(1.14); } to { transform: none; } }
+  @keyframes d5-traza { from { transform: scaleX(0); } to { transform: none; } }
+
+  /* ───────── La rejilla de platos ───────── */
+  .d5 .zoom { padding-top: clamp(64px, 9vw, 140px); }
+  .d5 .zoom__via { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
+  .d5 .zoom__pin { grid-column: 1 / -1; position: relative; display: grid; grid-template-columns: subgrid; align-content: center; align-items: stretch; }
+  .d5 .zoom__marco { grid-column: 1 / span 8; grid-row: 1; position: relative; width: 100%; }
+  .d5 .zoom__rejilla { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--g); }
+  .d5 .zoom__c { aspect-ratio: 1; overflow: clip; background: var(--piedra); }
+  .d5 .zoom__c img { width: 100%; height: 100%; object-fit: cover; }
+  .d5 .zoom__leyenda { grid-column: 9 / -1; grid-row: 1; display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); row-gap: var(--g); }
+  .d5 .zoom__toma { border-top: 1px solid #111; padding-top: 10px; }
+  .d5 .zoom__toma ul { margin-top: 10px; display: grid; gap: 5px; }
+  .d5 .zoom__toma li { font-size: 13.5px; line-height: 1.3; color: var(--gris); }
+  .d5 .zoom__toma li span { padding: 1px 4px; margin: -1px -4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .d5 .zoom__toma li.es-sobre span { background: var(--am); color: #111; }
+  .d5 .zoom__c img { transition: opacity .4s; }
+  .d5 .zoom__rejilla.hay-sobre .zoom__c:not(.es-sobre) img { opacity: .3; }
+  .d5 .zoom__ficha { display: none; }
+  .d5 .lema { grid-column: 1 / span 9; margin-top: clamp(56px, 8vw, 128px); font-size: clamp(32px, 4.9vw, 78px); font-stretch: 94%; font-weight: 470; line-height: 1.02; letter-spacing: -.03em; text-wrap: balance; }
+
+  /* Con movimiento: la sección se queda clavada y la cámara se aleja */
+  .d5 .zoom--vivo .zoom__via { height: 270vh; align-content: start; }
+  .d5 .zoom--vivo .zoom__pin { position: sticky; top: 0; height: 100vh; overflow: clip; margin-right: calc(-1 * var(--m)); padding-right: var(--m); }
+  .d5 .zoom--vivo .zoom__marco { align-self: center; max-width: calc((100vh - 128px - 2 * var(--g)) / 3 * 4 + 3 * var(--g)); }
+  .d5 .zoom--vivo .zoom__leyenda { align-self: center; height: var(--alto, auto); }
+  .d5 .zoom--vivo .zoom__rejilla { position: absolute; left: 0; top: 0; width: calc(100% * var(--k, 1)); gap: calc(var(--g) * var(--k, 1)); transform-origin: 0 0; will-change: transform; }
+  .d5 .zoom--vivo .zoom__ficha { display: grid; gap: 8px; grid-column: 9 / -1; grid-row: 1; align-self: end; font-size: 22px; line-height: 1.15; letter-spacing: -.015em; font-weight: 480; pointer-events: none; }
+  .d5 .zoom--vivo .zoom__ficha .rot { padding-top: 10px; border-top: 1px solid #111; }
+
+  /* ───────── Proceso ───────── */
+  .d5 .proceso__c { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
+  .d5 .proceso__h { grid-column: 1 / span 4; position: sticky; top: 28px; align-self: start; }
+  .d5 .pasos { grid-column: 5 / -1; position: relative; display: grid; grid-template-columns: subgrid; }
+  .d5 .pasos li { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: start; border-top: 1px solid #111; padding-block: 22px clamp(48px, 6vw, 92px); position: relative; }
+  .d5 .pasos li:last-of-type { border-bottom: 1px solid #111; }
+  .d5 .pasos__n { grid-column: 1; font-size: clamp(56px, 6.4vw, 96px); font-weight: 400; line-height: .8; letter-spacing: -.03em; font-variant-numeric: tabular-nums; padding-top: 4px; }
+  .d5 .pasos h3 { grid-column: 2 / span 2; font-size: clamp(22px, 2vw, 28px); padding-right: 8px; }
+  .d5 .pasos p { grid-column: 4 / -1; color: var(--gris); max-width: 46ch; }
+  .d5 .pasos__n { position: relative; isolation: isolate; justify-self: start; }
+  .d5 .pasos__n::before { content: ''; position: absolute; left: -.14em; top: -.1em; width: .98em; height: .98em; background: var(--am); z-index: -1; clip-path: inset(0 0 100% 0); transition: clip-path .7s var(--ease); }
+  .d5 .pasos li.is-on .pasos__n::before { clip-path: inset(0 0 0 0); }
+  .d5 .frase { grid-column: 1 / span 9; margin-top: clamp(84px, 12vw, 184px); font-size: clamp(30px, 4.5vw, 70px); font-stretch: 96%; font-weight: 470; line-height: 1.03; letter-spacing: -.028em; text-wrap: balance; }
+
+  /* ───────── Cabecera de sección: título a un lado, apunte al otro ───────── */
+  .d5 .cab { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: end; margin-bottom: clamp(32px, 4vw, 60px); }
+  .d5 .cab h2 { grid-column: 1 / span 6; }
+  .d5 .cab p { grid-column: 8 / -1; color: var(--gris); max-width: 34ch; }
+
+  /* ───────── Precios ───────── */
+  .d5 .tabla { grid-column: 1 / -1; position: relative; isolation: isolate; display: grid; grid-template-columns: subgrid; border-bottom: 1px solid #111; }
+  .d5 .tabla > * { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
+  .d5 .tabla__cursor { position: absolute; left: calc(-1 * var(--g)); right: calc(-1 * var(--g)); top: 0; height: 100px; background: var(--am); z-index: -1; transform-origin: 0 0; opacity: 0; pointer-events: none; display: block; }
+  .d5 .tabla__cabeza { border-top: 1px solid #111; padding: 10px 0; color: var(--gris); }
+  .d5 .tabla__cabeza span:nth-child(1) { grid-column: 1 / span 3; }
+  .d5 .tabla__cabeza span:nth-child(2) { grid-column: 4 / span 4; }
+  .d5 .tabla__cabeza span:nth-child(3) { grid-column: 8 / -1; text-align: right; }
+  .d5 .tabla__grupo { border-top: 1px solid #111; padding: 26px 0 10px; align-items: baseline; }
+  .d5 .tabla__grupo .rot { grid-column: 1 / span 3; }
+  .d5 .tabla__nota { grid-column: 4 / -1; color: var(--gris); font-size: 15.5px; }
+  .d5 .fila { border-top: 1px solid #111; padding: 22px 0 26px; text-decoration: none; align-items: start; position: relative; }
+  .d5 .fila__n { grid-column: 1 / span 3; }
+  .d5 .fila__n h3 { font-size: clamp(22px, 2.1vw, 30px); }
+  .d5 .fila__n p { margin-top: 8px; color: var(--gris); font-size: 15.5px; }
+  .d5 .fila__i { grid-column: 4 / span 4; font-size: 15.5px; color: var(--gris); display: grid; gap: 0; }
+  .d5 .fila__i li { padding: 5px 0; border-bottom: 1px solid var(--hilo); }
+  .d5 .fila__i li:first-child { padding-top: 2px; }
+  .d5 .fila__i li:last-child { border-bottom: 0; }
+  .d5 .fila__p { grid-column: 8 / -1; justify-self: end; text-align: right; display: grid; justify-items: end; }
+  .d5 .fila__p b { font-size: clamp(44px, 5vw, 76px); font-weight: 430; line-height: .86; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .d5 .fila__p b span { font-size: .5em; letter-spacing: 0; vertical-align: .62em; margin-left: .06em; }
+  .d5 .fila__p s { font-size: 15.5px; color: var(--gris); margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+  .d5 .fila__p small { font-size: 14px; font-weight: 500; margin-top: 10px; }
+  .d5 .fila--corta { padding: 16px 0 18px; align-items: baseline; }
+  .d5 .fila--corta .fila__n h3 { font-size: clamp(19px, 1.6vw, 23px); }
+  .d5 .fila--corta .fila__p b { font-size: clamp(30px, 3vw, 44px); }
+  /* El bono lleva el bloque amarillo fijo. Con ratón, ese mismo bloque es el cursor
+     de la tabla: descansa en el bono y se desliza hasta la fila señalada. */
+  .d5 .fila--bono::before { content: ''; position: absolute; inset: 0 calc(-1 * var(--g)); background: var(--am); z-index: -1; }
+  .d5 .tabla.es-viva .fila--bono::before { content: none; }
+  .d5 .tabla.es-viva .tabla__cursor { opacity: 1; }
+  .d5 .fila :is(.fila__n p, .fila__i, .fila__p s) { transition: color .3s; }
+  .d5 .tabla:not(.es-viva) .fila--bono :is(.fila__n p, .fila__i, .fila__p s), .d5 .fila.es-sobre :is(.fila__n p, .fila__i, .fila__p s) { color: #2b2300; }
+  .d5 .tabla:not(.es-viva) .fila--bono .fila__i li, .d5 .fila.es-sobre .fila__i li { border-color: rgba(17, 17, 17, .28); }
+  .d5 .precios__pie { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px; margin-top: 32px; }
+
+  /* ───────── Reserva ───────── */
+  .d5 .reservar__c { grid-column: 1 / -1; border-top: 1px solid #111; padding-top: 28px; }
+  .d5 .rv__tabs { padding: 0; gap: 0; border: 1px solid #111; background: #fff; }
+  .d5 .rv__tab { min-height: 46px; padding: 0 22px; font-weight: 500; color: #111; }
+  .d5 .rv__panel { border-color: #111; }
+  .d5 .rv .le { box-shadow: none; border-color: #111; }
+  .d5 .rv .le__kicker { padding: 0; background: none; font-weight: 500; letter-spacing: 0; text-transform: none; font-size: 13px; }
+  .d5 .rv .le__dot { border-radius: 0; width: 8px; height: 8px; }
+  .d5 .rv .le__titulo { font-weight: 480; letter-spacing: -.02em; line-height: 1.1; }
+  .d5 .rv :is(.le__campo > label, .le__franjas legend, .le__opcion span, .le__btn, .le__gracias-titulo) { font-weight: 500; }
+  .d5 .rv .le__campo input { border-width: 1px; border-color: #111; }
+  .d5 .rv .le__opcion span { border-width: 1px; border-color: #111; }
+  .d5 .rv .le__btn { min-height: 54px; }
+  .d5 .rv .le__btn:hover { background: #111; color: #fff; }
+  .d5 .rv__saltar { text-underline-offset: 4px; text-decoration-thickness: 1px; }
+
+  /* ───────── Por qué: cruz de filetes ───────── */
+  .d5 .porque h2 { grid-column: 4 / -1; margin-bottom: clamp(32px, 4vw, 60px); }
+  .d5 .cruz { grid-column: 4 / -1; position: relative; }
+  .d5 .cruz ul { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; }
+  .d5 .cruz li { padding: 28px 0 clamp(40px, 5vw, 76px); }
+  .d5 .cruz li:nth-child(odd) { padding-right: calc(var(--g) * 1.5); }
+  .d5 .cruz li:nth-child(even) { padding-left: calc(var(--g) * 1.5); }
+  .d5 .cruz h3 { font-size: clamp(22px, 2vw, 28px); }
+  .d5 .cruz p { margin-top: 12px; color: var(--gris); max-width: 38ch; }
+  .d5 .cruz__h, .d5 .cruz__v { position: absolute; background: #111; }
+  .d5 .cruz__h { left: 0; right: 0; top: 50%; height: 1px; transform-origin: left; }
+  .d5 .cruz__v { top: 0; bottom: 0; left: 50%; width: 1px; transform-origin: top; }
+  .d5 .cruz ul { border-top: 1px solid #111; }
+
+  /* ───────── Sobre María ───────── */
+  .d5 .sobre h2 { grid-column: 4 / -1; grid-row: 1; }
+  .d5 .sobre__foto { grid-column: 1 / span 2; grid-row: 1 / span 4; align-self: start; max-width: 200px; }
+  .d5 .sobre__foto figcaption { margin-top: 12px; display: grid; gap: 4px; }
+  .d5 .sobre__foto h3 { font-size: 17px; letter-spacing: -.01em; }
+  .d5 .sobre__foto span { font-size: 13.5px; color: var(--gris); line-height: 1.35; }
+  .d5 .sobre__sub { grid-column: 4 / -1; grid-row: 2; color: var(--gris); margin-top: 16px; }
+  .d5 .sobre__lead { grid-column: 4 / span 6; grid-row: 3; margin-top: clamp(32px, 4vw, 56px); padding-top: 22px; border-top: 1px solid #111; font-size: clamp(21px, 1.95vw, 28px); line-height: 1.22; letter-spacing: -.015em; }
+  .d5 .sobre__cols { grid-column: 4 / span 6; grid-row: 4; display: grid; grid-template-columns: 1fr 1fr; gap: var(--g); margin-top: 28px; color: var(--gris); font-size: 16px; }
+
+  /* ───────── Material: catálogo ───────── */
+  .d5 .material__cab { grid-column: 8 / -1; grid-row: 1; position: sticky; top: 28px; align-self: start; }
+  .d5 .material__cab h2 { font-size: clamp(30px, 3.3vw, 50px); }
+  .d5 .material__cab p { margin-top: 16px; color: var(--gris); max-width: 30ch; }
+  .d5 .cat { grid-column: 1 / span 6; grid-row: 1; border-bottom: 1px solid #111; }
+  .d5 .cat li { display: grid; grid-template-columns: 5fr 6fr; column-gap: var(--g); align-items: baseline; padding: 17px 0 19px; border-top: 1px solid #111; }
+  .d5 .cat h3 { font-size: 19px; line-height: 1.2; }
+  .d5 .cat h3 span { position: relative; display: inline-block; transition: transform .5s var(--ease); }
+  .d5 .cat h3 span::before { content: ''; position: absolute; left: -18px; top: .28em; width: 10px; height: 10px; background: var(--am); transform: scale(0); transform-origin: left center; transition: transform .45s var(--ease); }
+  .d5 .cat p { font-size: 15px; line-height: 1.42; color: var(--gris); }
+  @media (hover: hover) {
+    .d5 .cat li:hover h3 span { transform: translateX(18px); }
+    .d5 .cat li:hover h3 span::before { transform: scale(1); }
+  }
+
+  /* ───────── Preguntas ───────── */
+  .d5 .faq__cab { grid-column: 1 / span 3; align-self: start; position: sticky; top: 28px; }
+  .d5 .faq__cab h2 { font-size: clamp(30px, 3.3vw, 50px); }
+  .d5 .faq__cab p { margin-top: 16px; color: var(--gris); max-width: 28ch; }
+  .d5 .faq__l { grid-column: 5 / -1; border-bottom: 1px solid #111; }
+  .d5 .faq details { border-top: 1px solid #111; }
+  .d5 .faq summary { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; gap: 20px; padding: 20px 0; min-height: 44px; font-size: clamp(20px, 1.9vw, 27px); font-weight: 480; line-height: 1.15; letter-spacing: -.02em; }
+  .d5 .mas { position: relative; width: 44px; height: 44px; justify-self: end; transition: background-color .3s; }
+  .d5 .mas::before, .d5 .mas::after { content: ''; position: absolute; left: 13px; right: 13px; top: 50%; height: 1px; background: #111; transition: transform .5s var(--ease); }
+  .d5 .mas::after { transform: rotate(90deg); }
+  .d5 details[open] .mas { background: var(--am); }
+  .d5 details[open] .mas::after { transform: rotate(0deg); }
+  .d5 .faq summary:hover .mas { background: var(--am); }
+  .d5 .faq details p { padding: 0 64px 28px 0; max-width: 62ch; color: var(--gris); }
+  .d5 .faq details::details-content { block-size: 0; overflow: clip; transition: block-size .5s var(--ease), content-visibility .5s allow-discrete; }
+  .d5 .faq details[open]::details-content { block-size: auto; }
+
+  /* ───────── Reseñas ───────── */
+  .d5 .resenas { position: relative; isolation: isolate; margin-top: clamp(84px, 12vw, 184px); margin-right: calc(-1 * var(--m)); padding: clamp(40px, 5vw, 76px) var(--m) clamp(40px, 5vw, 76px) 0; align-items: end; row-gap: 28px; }
+  .d5 .resenas__f { position: absolute; inset: 0 0 0 calc(-1 * var(--g)); background: var(--am); z-index: -1; }
+  .d5 .resenas h2 { grid-column: 1 / span 6; grid-row: 1 / span 2; align-self: start; }
+  .d5 .resenas__nota { grid-column: 8 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 15px; }
+  .d5 .resenas__nota b { font-size: clamp(44px, 5vw, 76px); font-weight: 430; line-height: .86; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .d5 .resenas__nota span { font-size: 18px; letter-spacing: .1em; }
+  .d5 .resenas__p { grid-column: 8 / -1; max-width: 34ch; }
+  .d5 .resenas__p a { font-weight: 500; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .d5 .resenas__p a:hover { text-decoration-thickness: 2px; }
+
+  /* ───────── Dónde ───────── */
+  .d5 .donde__mapa { grid-column: 1 / span 6; border: 1px solid #111; min-height: 440px; }
+  .d5 .donde__mapa iframe { width: 100%; height: 100%; min-height: 440px; border: 0; filter: grayscale(1) contrast(1.06); }
+  .d5 .donde__txt { grid-column: 8 / -1; align-self: start; }
+  .d5 .donde__txt h2 { font-size: clamp(30px, 3.3vw, 50px); }
+  .d5 .donde dl { margin: clamp(28px, 3vw, 44px) 0 0; border-bottom: 1px solid #111; }
+  .d5 .donde dl div { border-top: 1px solid #111; padding: 12px 0 16px; }
+  .d5 .donde dt { color: var(--gris); }
+  .d5 .donde dd { margin: 6px 0 0; font-size: 17px; line-height: 1.4; }
+  .d5 .donde dd a { text-decoration-thickness: 1px; text-underline-offset: 4px; font-variant-numeric: tabular-nums; }
+  .d5 .donde__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 28px; }
+
+  /* ───────── Texto ───────── */
+  .d5 .seo h2 { grid-column: 1 / span 3; font-size: clamp(22px, 2vw, 28px); line-height: 1.1; }
+  .d5 .seo__c { grid-column: 4 / -1; columns: 3; column-gap: var(--g); font-size: 14.5px; line-height: 1.55; color: var(--gris); border-top: 1px solid #111; padding-top: 18px; }
+  .d5 .seo__c p { break-inside: avoid; }
+  .d5 .seo__c p + p { margin-top: 12px; }
+
+  /* ───────── Cierre y pie: el bloque negro ───────── */
+  .d5 .cierre, .d5 .pie { position: relative; isolation: isolate; color: #fff; }
+  .d5 .cierre::before, .d5 .pie::before { content: ''; position: absolute; inset: -1px calc(-1 * var(--m)) 0 calc(-1 * var(--g)); background: #111; z-index: -1; }
+  .d5 .cierre { --n: 10; margin-top: clamp(84px, 12vw, 184px); padding: var(--g) 0 clamp(56px, 7vw, 104px); }
+  .d5 .tira { grid-column: 1 / -1; container-type: inline-size; margin: 0 calc(-1 * var(--m)) clamp(64px, 8vw, 128px) 0; overflow: clip; }
+  .d5 .tira__c { display: flex; gap: var(--g); width: max-content; }
+  .d5 .tira__c li { flex: none; width: calc((100cqw - var(--m) - (var(--n) - 1) * var(--g)) / var(--n) * 2 + var(--g)); aspect-ratio: 1; background: #2a2622; }
+  .d5 .tira__c img { width: 100%; height: 100%; object-fit: cover; }
+  .d5 .cierre h2 { grid-column: 1 / -1; font-size: clamp(44px, 7.2vw, 116px); font-stretch: 94%; letter-spacing: -.034em; line-height: .98; }
+  .d5 .cierre .am { color: #111; }
+  .d5 .cierre p { grid-column: 1 / span 5; margin-top: 32px; font-size: 19px; line-height: 1.4; color: #d6d6d2; max-width: 44ch; }
+  .d5 .cierre .btn { grid-column: 7 / -1; justify-self: start; align-self: end; }
+  .d5 .cierre .btn::before { background: #fff; }
+  .d5 .cierre .btn:hover, .d5 .cierre .btn:focus-visible { color: #111; }
+  .d5 .cierre :focus-visible, .d5 .pie :focus-visible { outline-color: var(--am); }
+  .d5 .pie { grid-column: 3 / -1; display: grid; grid-template-columns: subgrid; row-gap: 28px; padding: 28px 0 112px; font-size: 14.5px; }
+  .d5 .pie::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: #4d4d4d; }
+  .d5 .pie__m { grid-column: 1 / span 3; font-weight: 500; font-size: 17px; }
+  .d5 .pie__m span { display: block; margin-top: 4px; font-weight: 400; font-size: 13.5px; color: #b9b9b4; }
+  .d5 .pie__c { grid-column: 4 / span 4; display: grid; gap: 2px; }
+  .d5 .pie__l { grid-column: 8 / -1; display: grid; gap: 2px; }
+  .d5 .pie a { display: inline-flex; align-items: center; min-height: 32px; text-decoration: none; overflow-wrap: anywhere; }
+  .d5 .pie a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; color: var(--am); }
+  .d5 .pie__copy { grid-column: 1 / -1; color: #b9b9b4; font-size: 13.5px; }
+
+  /* ───────── Tableta y móvil: el índice pasa a barra superior ───────── */
+  @media (max-width: 1079px) {
+    html:root { scroll-padding-top: 76px; }
+    .d5 { grid-template-columns: repeat(10, minmax(0, 1fr)); padding-top: 56px; }
+    .d5 .lado { position: fixed; inset: 0 0 auto 0; height: 56px; flex-direction: row; align-items: center; gap: 14px; padding: 0 var(--m); background: #fff; border-bottom: 1px solid #111; }
+    .d5 .lado__m { display: grid; align-items: center; height: 26px; overflow: clip; font-size: 16px; white-space: nowrap; }
+    .d5 .lado__nom, .d5 .lado__m small { grid-area: 1 / 1; }
+    .d5 .lado__nom { clip-path: none; }
+    .d5 .lado__m small { margin: 0; font-size: 14.5px; }
+    .d5 .lado.lado--js:not(.en-hero) .lado__m small { transform: translateY(-140%); }
+    .d5 .lado.en-hero .lado__m small, .d5 .lado:not(.lado--js) .lado__m small { transform: none; }
+    .d5 .lado:not(.lado--js) .lado__m small { animation-name: d5-se-va; }
+    .d5 .lado__nav, .d5 .lado__tel { display: none; }
+    .d5 .lado__actual { display: block; margin-left: auto; font-size: 13px; color: var(--gris); white-space: nowrap; }
+    .d5 .lado__pie { display: block; }
+    .d5 .btn--lado { min-height: 44px; margin-block: 5px; padding: 0 14px; gap: 10px; font-size: 14.5px; }
+    .d5 .lado__avance { display: block; position: absolute; left: 0; right: 0; bottom: -2px; height: 3px; }
+    .d5 .lado__avance i { position: absolute; inset: 0; background: #111; transform: scaleX(0); transform-origin: left; }
+    .d5 main { grid-column: 1 / -1; grid-row: auto; }
+    .d5 .pie { grid-column: 1 / -1; }
+    .d5 .proceso__h, .d5 .material__cab, .d5 .faq__cab { top: 76px; }
+    .d5 .zoom--vivo .zoom__via { height: 250svh; }
+    .d5 .zoom--vivo .zoom__pin { height: 100svh; padding-top: 56px; }
+    .d5 .zoom--vivo .zoom__marco { max-width: calc((100svh - 56px - 96px - 2 * var(--g)) / 3 * 4 + 3 * var(--g)); }
+  }
+
+  @media (max-width: 1079px) and (prefers-reduced-motion: reduce) { .d5 .lado:not(.lado--js) .lado__m small { transform: translateY(-140%); } }
+
+  @media (max-width: 699px) {
+    .d5 { --m: 20px; --g: 10px; --h1: clamp(52px, 21vw, 92px); --clave: clamp(20px, 5.6vw, 26px); grid-template-columns: repeat(4, minmax(0, 1fr)); font-size: 16.5px; }
+    .d5 h2 { font-size: clamp(34px, 10vw, 44px); }
+    .d5 .sec { padding-top: 96px; }
+
+    .d5 .hero { padding-top: 0; min-height: 0; grid-template-rows: none; }
+    .d5 .hero > * { grid-row: auto; }
+    .d5 .hero__caja::before { top: -18px; left: calc(33.33% + var(--g) / 3); bottom: 42%; }
+    .d5 .hero__h1 { grid-column: 1 / -1; grid-row: 1; margin-top: 30px; }
+    .d5 .hero__clave { margin-top: 16px; }
+    .d5 .hero__plato { grid-column: 2 / -1; grid-row: 2; margin-top: 40px; }
+    .d5 .hero__intro { grid-column: 1 / -1; grid-row: 3; grid-template-columns: 72px minmax(0, 1fr); padding: 36px 0 0; }
+    .d5 .hero__maria { width: 72px; height: 72px; grid-row: auto; }
+    .d5 .hero__p { grid-column: 1 / -1 !important; margin-top: 18px; }
+    .d5 .hero__intro > :not(.duo) { grid-column: 1 / -1; }
+    .d5 .hero__cta { margin-top: 22px; }
+    .d5 .hero__cta .btn { width: 100%; }
+    .d5 .hero__sello { grid-row: 4; margin-top: 44px; padding-top: 0; display: block; font-size: 14.5px; }
+    .d5 .hero__sello::before { width: 100%; }
+    .d5 .hero__sello li { padding: 11px 0; border-bottom: 1px solid var(--hilo); }
+    .d5 .hero__sello li.hero__nota { padding-left: 0; border-bottom: 0; }
+    .d5 .hero__nota em { display: inline; }
+    .d5 .hero__benef { grid-row: 5; display: block; margin-top: 0; }
+    .d5 .hero__benef li { padding: 11px 0; border-bottom: 1px solid var(--hilo); }
+    .d5 .hero__benef li:last-child { border-bottom: 1px solid #111; }
+
+    .d5 .solo-pc { display: none; }
+    .d5 .zoom { padding-top: 72px; }
+    .d5 .zoom__marco { grid-column: 1 / -1; margin-left: 26px; width: auto; }
+    .d5 .zoom__rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .d5 .zoom__leyenda { grid-area: auto; position: absolute; left: 0; top: 0; bottom: 0; width: 18px; row-gap: var(--g); }
+    .d5 .zoom__toma { border-top: 0; padding: 0; writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; }
+    .d5 .zoom__toma ul { display: none; }
+    .d5 .lema { grid-column: 1 / -1; margin-top: 56px; font-size: clamp(31px, 9vw, 40px); }
+    .d5 .zoom--vivo .zoom__via { height: 210svh; }
+    .d5 .zoom--vivo .zoom__pin { height: 100svh; margin-right: -20px; padding-right: 20px; align-content: center; }
+    .d5 .zoom--vivo .zoom__marco { max-width: calc((100svh - 56px - 56px - 2 * var(--g)) / 3 * 2 + var(--g)); }
+    .d5 .zoom--vivo .zoom__leyenda { top: var(--arriba, 0); bottom: auto; height: var(--alto, auto); align-self: auto; }
+    .d5 .zoom--vivo .zoom__ficha { grid-column: 1 / -1; align-self: end; padding-bottom: 28px; font-size: 20px; }
+
+    .d5 .proceso__h { grid-column: 1 / -1; position: static; margin-bottom: 36px; }
+    .d5 .pasos { grid-column: 1 / -1; }
+    .d5 .pasos li { padding-block: 18px 40px; row-gap: 12px; }
+    .d5 .pasos__n { grid-column: 1; grid-row: 1 / span 2; font-size: 64px; }
+    .d5 .pasos__n::before { left: 0; width: .9em; }
+    .d5 .pasos h3 { grid-column: 2 / -1; font-size: 23px; padding-top: 2px; }
+    .d5 .pasos p { grid-column: 2 / -1; }
+    .d5 .frase { grid-column: 1 / -1; margin-top: 88px; font-size: clamp(31px, 9vw, 40px); }
+
+    .d5 .cab { display: block; margin-bottom: 28px; }
+    .d5 .cab p { margin-top: 14px; }
+    .d5 .tabla__cabeza { display: none; }
+    .d5 .tabla__grupo { display: block; padding: 22px 0 10px; }
+    .d5 .tabla__nota { display: block; margin-top: 8px; }
+    .d5 .fila { padding: 18px 0 22px; row-gap: 16px; }
+    .d5 .fila__n { grid-column: 1 / span 3; grid-row: 1; }
+    .d5 .fila__p { grid-column: 3 / -1; grid-row: 1; align-self: start; }
+    .d5 .fila__i { grid-column: 1 / -1; grid-row: 2; }
+    .d5 .fila__n h3 { font-size: 24px; max-width: 8ch; }
+    .d5 .fila__n p { max-width: 20ch; }
+    .d5 .fila__p b { font-size: 54px; }
+    .d5 .fila--corta .fila__n h3 { max-width: none; font-size: 18px; }
+    .d5 .fila--corta .fila__n { grid-column: 1 / span 3; }
+    .d5 .fila--corta .fila__p { grid-column: 4; }
+    .d5 .fila--corta .fila__p b { font-size: 32px; }
+    .d5 .fila--corta .fila__i--nota { grid-row: 2; margin-top: -10px; }
+    .d5 .fila--corta .fila__i--nota:empty { display: none; }
+    .d5 .fila--bono::before { inset: 0 -20px; }
+    .d5 .tabla__cursor { left: -20px; right: -20px; }
+    .d5 .precios__pie .btn { width: 100%; }
+
+    .d5 .porque h2, .d5 .cruz { grid-column: 1 / -1; }
+    .d5 .cruz ul { grid-template-columns: 1fr; }
+    .d5 .cruz li, .d5 .cruz li:nth-child(odd), .d5 .cruz li:nth-child(even) { padding: 20px 0 30px; border-bottom: 1px solid #111; }
+    .d5 .cruz li:nth-child(n+3) { padding-bottom: 30px; }
+    .d5 .cruz__h, .d5 .cruz__v { display: none; }
+
+    .d5 .sobre h2, .d5 .sobre__sub, .d5 .sobre__lead, .d5 .sobre__cols { grid-column: 1 / -1; grid-row: auto; }
+    .d5 .sobre__foto { grid-column: 1 / span 2; grid-row: auto; max-width: 168px; margin-top: 32px; }
+    .d5 .sobre__lead { margin-top: 28px; }
+    .d5 .sobre__cols { grid-template-columns: 1fr; gap: 14px; }
+
+    .d5 .material__cab { grid-column: 1 / -1; grid-row: auto; position: static; margin-bottom: 30px; }
+    .d5 .material__cab h2, .d5 .faq__cab h2, .d5 .donde__txt h2 { font-size: clamp(34px, 10vw, 44px); }
+    .d5 .cat { grid-column: 1 / -1; grid-row: auto; }
+    .d5 .cat li { grid-template-columns: 1fr; row-gap: 6px; padding: 15px 0 17px; }
+
+    .d5 .faq__cab { grid-column: 1 / -1; position: static; margin-bottom: 30px; }
+    .d5 .faq__l { grid-column: 1 / -1; }
+    .d5 .faq summary { font-size: 21px; gap: 12px; padding: 16px 0; }
+    .d5 .faq details p { padding-right: 0; }
+
+    .d5 .resenas { margin-top: 96px; margin-left: -20px; padding: 44px 20px 48px; row-gap: 22px; }
+    .d5 .resenas__f { inset: 0; }
+    .d5 .resenas h2, .d5 .resenas__nota, .d5 .resenas__p { grid-column: 1 / -1; grid-row: auto; }
+
+    .d5 .donde__txt { grid-column: 1 / -1; grid-row: 1; }
+    .d5 .donde__mapa { grid-column: 1 / -1; grid-row: 2; margin-top: 36px; min-height: 320px; }
+    .d5 .donde__mapa iframe { min-height: 320px; }
+    .d5 .donde__cta .btn { width: 100%; }
+
+    .d5 .seo h2 { grid-column: 1 / -1; margin-bottom: 18px; }
+    .d5 .seo__c { grid-column: 1 / -1; columns: 1; }
+
+    .d5 .cierre { --n: 4; margin-top: 96px; padding: 20px 0 48px; }
+    .d5 .tira { margin-left: 0; margin-bottom: 56px; }
+    .d5 .cierre::before, .d5 .pie::before { inset: -1px -20px 0; }
+    .d5 .cierre h2 { font-size: clamp(44px, 13.4vw, 60px); }
+    .d5 .cierre p, .d5 .cierre .btn { grid-column: 1 / -1; }
+    .d5 .cierre .btn { width: 100%; margin-top: 32px; }
+    .d5 .pie { padding-bottom: 124px; row-gap: 22px; }
+    .d5 .pie > * { grid-column: 1 / -1; }
+    .d5 .pie a { min-height: 44px; }
+  }
+</style>

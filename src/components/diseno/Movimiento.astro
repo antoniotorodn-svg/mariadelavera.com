@@ -1,0 +1,159 @@
+---
+// Animación de las propuestas de diseño, con Motion (motion.dev). Cada
+// propuesta marca en su HTML qué se mueve y cómo, con atributos data-m-*:
+//
+//   data-m="aparece|izq|der|escala|desenfoque|telon|gira"  entra al verse
+//   data-m-grupo="…"         lo mismo, para cada hijo, uno detrás de otro
+//   data-m-palabras          el titular entra palabra a palabra
+//   data-m-cuenta            el número sube desde cero
+//   data-m-paralaje="0.15"   se desplaza un poco con el scroll
+//   data-m-desliza="-160"    se mueve en horizontal al pasar por pantalla
+//   data-m-dibuja            una línea que se traza
+//   data-m-progreso          barra que avanza con la página
+//   data-m-indice            marca en el menú la sección que se está viendo
+//
+// El carácter (lento, rápido, con rebote…) lo pone data-m-estilo en la raíz.
+// Quien pide menos movimiento en su sistema lo ve todo quieto y visible.
+---
+<script>
+  import { animate, inView, scroll, stagger } from 'motion';
+
+  type Estilo = { d: number; ease: any; y: number; paso: number; muelle?: boolean };
+  const ESTILOS: Record<string, Estilo> = {
+    suave: { d: 0.9, ease: [0.16, 1, 0.3, 1], y: 28, paso: 0.09 },
+    rapido: { d: 0.55, ease: [0.22, 1, 0.36, 1], y: 18, paso: 0.06 },
+    lento: { d: 1.25, ease: [0.19, 1, 0.22, 1], y: 20, paso: 0.12 },
+    muelle: { d: 0.8, ease: [0.34, 1.56, 0.64, 1], y: 34, paso: 0.08, muelle: true },
+    seco: { d: 0.5, ease: [0.83, 0, 0.17, 1], y: 0, paso: 0.05 },
+  };
+  const raiz = document.querySelector<HTMLElement>('[data-m-estilo]');
+  const E = ESTILOS[raiz?.dataset.mEstilo || 'suave'] || ESTILOS.suave;
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $$ = <T extends HTMLElement = HTMLElement>(s: string, d: ParentNode = document) => Array.from(d.querySelectorAll<T>(s));
+
+  // De dónde sale cada tipo de entrada.
+  function claves(tipo: string): Record<string, any> {
+    switch (tipo) {
+      case 'izq': return { opacity: [0, 1], x: [-36, 0] };
+      case 'der': return { opacity: [0, 1], x: [36, 0] };
+      case 'escala': return { opacity: [0, 1], scale: [0.9, 1] };
+      case 'desenfoque': return { opacity: [0, 1], filter: ['blur(10px)', 'blur(0px)'], y: [E.y, 0] };
+      case 'telon': return { clipPath: ['inset(0 100% 0 0)', 'inset(0 0% 0 0)'] };
+      case 'gira': return { opacity: [0, 1], rotate: [-7, 0], scale: [0.86, 1] };
+      default: return { opacity: [0, 1], y: [E.y, 0] };
+    }
+  }
+  const esconde = (el: HTMLElement, tipo: string) => { if (tipo === 'telon') el.style.clipPath = 'inset(0 100% 0 0)'; else el.style.opacity = '0'; };
+  const opciones = (retardo = 0) => (E.muelle ? { type: 'spring', bounce: 0.38, duration: E.d, delay: retardo } : { duration: E.d, ease: E.ease, delay: retardo }) as any;
+
+  // Parte un titular en palabras sin perder las etiquetas de dentro (<em>, <mark>…).
+  function enPalabras(el: HTMLElement): HTMLElement[] {
+    const hechas: HTMLElement[] = [];
+    const recorre = (nodo: Node) => {
+      Array.from(nodo.childNodes).forEach((n) => {
+        if (n.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          (n.textContent || '').split(/(\s+)/).forEach((trozo) => {
+            if (!trozo) return;
+            if (/^\s+$/.test(trozo)) { frag.appendChild(document.createTextNode(' ')); return; }
+            const caja = document.createElement('span'); caja.className = 'm-caja';
+            const p = document.createElement('span'); p.className = 'm-pal'; p.textContent = trozo;
+            caja.appendChild(p); frag.appendChild(caja); hechas.push(p);
+          });
+          n.replaceWith(frag);
+        } else if (n.nodeType === 1 && (n as HTMLElement).tagName !== 'BR') recorre(n);
+      });
+    };
+    recorre(el);
+    return hechas;
+  }
+
+  if (quieto) {
+    $$('[data-m-palabras]').forEach((el) => (el.style.visibility = 'visible'));
+  } else {
+    // Titulares palabra a palabra (al cargar).
+    $$('[data-m-palabras]').forEach((el) => {
+      const palabras = enPalabras(el);
+      el.style.visibility = 'visible';
+      const borroso = el.dataset.mPalabras === 'desenfoque';
+      animate(palabras, borroso ? { opacity: [0, 1], filter: ['blur(12px)', 'blur(0px)'], y: ['30%', '0%'] } : { y: ['110%', '0%'] },
+        { duration: E.d + 0.15, ease: E.muelle ? [0.34, 1.4, 0.64, 1] : E.ease, delay: stagger(E.paso, { startDelay: 0.1 }) } as any);
+    });
+
+    // Entradas sueltas.
+    $$('[data-m]').forEach((el) => {
+      const tipo = el.dataset.m || 'aparece';
+      esconde(el, tipo);
+      inView(el, () => { animate(el, claves(tipo), opciones(Number(el.dataset.mRetardo || 0))); }, { amount: 0.18 });
+    });
+
+    // Entradas en grupo: los hijos, uno detrás de otro.
+    $$('[data-m-grupo]').forEach((grupo) => {
+      const tipo = grupo.dataset.mGrupo || 'aparece';
+      const hijos = Array.from(grupo.children) as HTMLElement[];
+      hijos.forEach((h) => esconde(h, tipo));
+      inView(grupo, () => {
+        animate(hijos, claves(tipo), (E.muelle ? { type: 'spring', bounce: 0.38, duration: E.d, delay: stagger(E.paso) } : { duration: E.d, ease: E.ease, delay: stagger(E.paso) }) as any);
+      }, { amount: 0.12 });
+    });
+
+    // Números que suben.
+    $$('[data-m-cuenta]').forEach((el) => {
+      const txt = el.textContent || '';
+      const m = txt.match(/\d+(?:[.,]\d+)?/);
+      if (!m) return;
+      const fin = parseFloat(m[0].replace(',', '.'));
+      const dec = (m[0].split(/[.,]/)[1] || '').length;
+      const coma = m[0].includes(',');
+      const [antes, despues] = [txt.slice(0, m.index), txt.slice((m.index || 0) + m[0].length)];
+      inView(el, () => {
+        animate(0, fin, {
+          duration: 1.4, ease: [0.16, 1, 0.3, 1],
+          onUpdate: (v: number) => { const n = v.toFixed(dec); el.textContent = antes + (coma ? n.replace('.', ',') : n) + despues; },
+        });
+      }, { amount: 0.6 });
+    });
+
+    // Movimiento ligado al scroll.
+    $$('[data-m-paralaje]').forEach((el) => {
+      const f = Number(el.dataset.mParalaje || 0.12) * 100;
+      scroll(animate(el, { y: [f, -f] }, { ease: 'linear' }), { target: el, offset: ['start end', 'end start'] });
+    });
+    $$('[data-m-desliza]').forEach((el) => {
+      const px = Number(el.dataset.mDesliza || -120);
+      scroll(animate(el, { x: [-px / 2, px / 2] }, { ease: 'linear' }), { target: el.parentElement || el, offset: ['start end', 'end start'] });
+    });
+    $$('[data-m-dibuja]').forEach((el) => {
+      el.style.transformOrigin = el.dataset.mDibuja === 'vertical' ? 'top' : 'left';
+      const eje = el.dataset.mDibuja === 'vertical' ? 'scaleY' : 'scaleX';
+      scroll(animate(el, { [eje]: [0, 1] }, { ease: 'linear' }), { target: el, offset: ['start 0.9', 'end 0.55'] });
+    });
+  }
+
+  // Barra de avance de la página (también con menos movimiento: informa).
+  $$('[data-m-progreso]').forEach((el) => { el.style.transformOrigin = 'left'; scroll(animate(el, { scaleX: [0, 1] }, { ease: 'linear' })); });
+
+  // Índice lateral: marca la sección que se está viendo.
+  const enlaces = $$<HTMLAnchorElement>('[data-m-indice] a[href^="#"]');
+  if (enlaces.length) {
+    enlaces.forEach((a) => {
+      const sec = document.getElementById(a.getAttribute('href')!.slice(1));
+      if (!sec) return;
+      inView(sec, () => {
+        enlaces.forEach((x) => x.classList.toggle('is-on', x === a));
+        return () => {};
+      }, { margin: '-35% 0px -55% 0px' });
+    });
+  }
+</script>
+
+<style is:global>
+  [data-m-palabras] { visibility: hidden; animation: m-seguro 0s 3s forwards; }
+  @keyframes m-seguro { to { visibility: visible; } }
+  .m-caja { display: inline-block; overflow: hidden; vertical-align: top; padding: .08em .04em .16em; margin: -.08em -.04em -.16em; }
+  [data-m-palabras='desenfoque'] .m-caja { overflow: visible; }
+  .m-pal { display: inline-block; will-change: transform; }
+  [data-m-progreso] { transform: scaleX(0); }
+  @media (prefers-reduced-motion: reduce) { [data-m-palabras] { visibility: visible; animation: none; } }
+</style>
+<noscript><style>[data-m-palabras]{visibility:visible!important}</style></noscript>

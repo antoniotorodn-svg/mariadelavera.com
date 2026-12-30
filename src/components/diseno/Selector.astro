@@ -1,0 +1,43 @@
+---
+// Barra flotante para saltar de una propuesta a otra. Solo está en /1 … /5.
+interface Props { actual: number; nombre: string }
+const { actual, nombre } = Astro.props;
+const propuestas = [1, 2, 3, 4, 5];
+---
+<nav class="sel" aria-label="Propuestas de diseño">
+  <span class="sel__txt"><b>Propuesta {actual}</b> · {nombre}</span>
+  <span class="sel__nums">
+    {propuestas.map(p => (
+      <a href={`/${p}`} class:list={['sel__n', { 'is-on': p === actual }]} aria-current={p === actual ? 'page' : undefined}>{p}</a>
+    ))}
+    <a href="/" class="sel__n sel__n--web">Web actual</a>
+  </span>
+</nav>
+
+<style>
+  .sel {
+    position: fixed; z-index: 9999; left: 50%; bottom: 14px; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center;
+    max-width: calc(100vw - 20px);
+    padding: 8px 10px 8px 16px; border-radius: 999px;
+    background: rgba(17, 17, 17, .93); color: #fff;
+    font: 500 13px/1.2 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+    backdrop-filter: blur(8px);
+  }
+  .sel__txt { white-space: nowrap; opacity: .92; }
+  .sel__nums { display: flex; gap: 4px; align-items: center; }
+  .sel__n {
+    min-width: 32px; height: 32px; padding: 0 10px; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #fff; text-decoration: none; background: rgba(255, 255, 255, .12); font-weight: 700;
+  }
+  .sel__n:hover { background: rgba(255, 255, 255, .26); }
+  .sel__n.is-on { background: #fff; color: #111; }
+  .sel__n--web { font-weight: 500; white-space: nowrap; }
+  @media (max-width: 560px) {
+    .sel { border-radius: 18px; padding: 8px 10px; gap: 6px; bottom: 8px; }
+    .sel__txt { font-size: 12px; }
+  }
+  @media print { .sel { display: none; } }
+</style>

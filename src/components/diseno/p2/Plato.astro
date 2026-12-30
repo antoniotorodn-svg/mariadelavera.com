@@ -1,0 +1,65 @@
+---
+// Un plato recortado por su borde (la elipse de contornos.ts), con su sombra
+// sobre la mesa. La caja del componente es justo la del plato: se le da un
+// ancho desde fuera y el alto sale solo.
+import { fotoPlato, plato } from '../../../data/platos';
+import { contorno } from './contornos';
+
+interface Props {
+  slug: string;
+  /** Ancho en pantalla, para que el navegador elija entre la de 480 y la de 800. */
+  sizes?: string;
+  /** La imagen principal de la página: se pide la primera. */
+  principal?: boolean;
+  /** Texto alternativo; por defecto, el nombre del plato. Vacío si es de adorno. */
+  alt?: string;
+  sombra?: boolean;
+  class?: string;
+}
+const { slug, sizes = '120px', principal = false, alt, sombra = true, class: clase } = Astro.props;
+const c = contorno(slug);
+// Hay platos que se salen un poco de la foto. La elipse de recorte se ciñe a lo
+// que sí está en la foto, para que el borde sea siempre una curva limpia y no
+// un corte recto; se mete 2 px para no dejar un filo de piedra.
+const izq = Math.max(0, c.cx - c.rx), der = Math.min(800, c.cx + c.rx);
+const arr = Math.max(0, c.cy - c.ry), aba = Math.min(800, c.cy + c.ry);
+const cx = (izq + der) / 2, cy = (arr + aba) / 2;
+const rx = (der - izq) / 2 - 2, ry = (aba - arr) / 2 - 2;
+const n = (v: number) => +v.toFixed(3);
+const estiloImg = [
+  `width:${n(40000 / rx)}%`,
+  `left:${n((-(cx - rx) / (2 * rx)) * 100)}%`,
+  `top:${n((-(cy - ry) / (2 * ry)) * 100)}%`,
+  `clip-path:ellipse(${n(rx / 8)}% ${n(ry / 8)}% at ${n(cx / 8)}% ${n(cy / 8)}%)`,
+].join(';');
+---
+<span class:list={['p2pl', clase]} style={`aspect-ratio:${n(rx)}/${n(ry)}`}>
+  {sombra && <span class="p2pl__s" aria-hidden="true"></span>}
+  <img
+    src={fotoPlato(slug, 800)}
+    srcset={`${fotoPlato(slug, 480)} 480w, ${fotoPlato(slug, 800)} 800w`}
+    sizes={sizes}
+    width="800"
+    height="800"
+    alt={alt ?? plato(slug)?.nombre ?? ''}
+    loading={principal ? 'eager' : 'lazy'}
+    fetchpriority={principal ? 'high' : undefined}
+    decoding={principal ? 'sync' : 'async'}
+    draggable="false"
+    onload={sombra ? "this.parentNode.classList.add('is-ok')" : undefined}
+    style={estiloImg}
+  />
+</span>
+
+<style is:global>
+  .p2pl { position: relative; display: block; width: 100%; }
+  .p2pl img { position: absolute; max-width: none; height: auto; user-select: none; }
+  /* La luz de las fotos viene de arriba a la izquierda: la sombra cae abajo a la derecha. */
+  /* La sombra no sale hasta que está la foto (si no, se vería un borrón oscuro mientras carga). */
+  .p2pl__s {
+    opacity: 0; transition: opacity .5s ease;
+    position: absolute; left: -1.5%; right: -8.5%; top: -1%; bottom: -13%;
+    background: radial-gradient(closest-side, rgba(64, 44, 24, .46) 0%, rgba(64, 44, 24, .4) 70%, rgba(64, 44, 24, .14) 86%, rgba(64, 44, 24, 0) 100%);
+  }
+  .p2pl.is-ok .p2pl__s { opacity: 1; }
+</style>

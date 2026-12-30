@@ -1,0 +1,669 @@
+---
+// Propuesta 4 · Mercado: un puesto de mercado y un mantel al sol. Campos de
+// color planos a sangre (teja, oliva, mostaza, crema y berenjena) que se van
+// poniendo uno encima de otro como manteles; los platos reales, recortados por
+// su borde, son los únicos círculos y entran rodando. Sin tarjetas ni sombras:
+// el color es la estructura. Letra de rótulo de mercado: Besley (una Clarendon)
+// para titulares, precios y números, y Work Sans para el texto. Movimiento con
+// Motion y `position: sticky`.
+import '@fontsource-variable/besley';
+import '@fontsource-variable/work-sans';
+import Diseno from '../layouts/Diseno.astro';
+import Reserva from '../components/diseno/Reserva.astro';
+import Plato from '../components/diseno/p4/Plato.astro';
+import { recorte } from '../components/diseno/p4/recortes';
+import { platos, fotoPlato } from '../data/platos';
+import { marca, hero, proceso, prueba, precios, valores, sobreMi, material, faq, resenas, lugar, seo, cierre, reserva, legales, copy } from '../data/landing';
+
+// El titular es el nombre, en dos renglones («María» / «De la Vera»); la
+// frase de búsqueda va debajo, menor, dentro del mismo h1.
+const pal = marca.nombre.split(' ');
+const renglones = [pal[0], pal.slice(1).join(' ')];
+// La cinta: los 23 platos en dos filas que se cruzan.
+const filas = [platos.filter((_, i) => i % 2 === 0), platos.filter((_, i) => i % 2 === 1)];
+// «Primera consulta pareja: 110€ · Revisión pareja: 60€ (33% dto) · …» en trozos.
+const parejas = precios.parejas.precios.split(' · ').map((t) => {
+  const [que, cuanto] = t.split(': ');
+  const m = cuanto.match(/^(\S+)\s*(.*)$/)!;
+  return { que, precio: m[1], nota: m[2].replace(/[()]/g, '') };
+});
+const [suelta, bono] = precios.planes;
+---
+<Diseno n={4} nombre="Mercado">
+<script is:inline>
+  // Antes de pintar: si hay movimiento, lo que entra animado espera escondido
+  // (y si el guion no llegara a cargar, el CSS lo enseña solo a los 3 s).
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('d4-js');
+</script>
+<div class="d4">
+  <header class="cab t-teja">
+    <nav aria-label="Secciones"><a href="#proceso">Proceso</a><a href="#precios">Precios</a><a href="#sobre-mi">Sobre mí</a><a href="#faq">Dudas</a></nav>
+    <a href="#reservar" class="btn btn--s">Pedir cita</a>
+  </header>
+  <a href="#top" class="fija fija--m" data-fija="nombre">{marca.nombre}</a>
+  <a href="#reservar" class="fija fija--c btn btn--s" data-fija="cita">Pedir cita</a>
+
+  <main id="top">
+    <!-- 1 · Teja -->
+    <section class="panel t-teja hero">
+      <div class="panel__in">
+        <div class="hero__txt">
+          <h1>
+            <span class="h1__nombre">{renglones.map((r, i) => <>{i > 0 && ' '}<span class="l"><span>{r}</span></span></>)}</span>{' '}
+            <span class="h1__que l"><span>{hero.h1}</span></span>
+          </h1>
+          <p class="hero__p" data-sube>{hero.texto}</p>
+          <p class="hero__sigue" data-sube>{hero.sigue}</p>
+          <div class="hero__cta" data-sube>
+            <a href="#reservar" class="btn">Reservar primera consulta</a>
+            <a href="#precios" class="enl">Ver precios</a>
+          </div>
+        </div>
+        <div class="hero__pie" data-sube>
+          <ul class="sello">{hero.confianza.map((c) => <li>{c}</li>)}</ul>
+          <p class="nota"><b>{hero.google.nota}</b> <span class="nota__e" aria-hidden="true">★★★★★</span> {hero.google.texto}</p>
+        </div>
+        <Plato slug="salmon-a-la-plancha-con-rucula" class="hero__plato" desde="der" principal sizes="(max-width: 899px) 100vw, 780px" />
+      </div>
+    </section>
+
+    <!-- 2 · Mostaza -->
+    <section class="panel t-mostaza lema">
+      <div class="panel__in">
+        <Plato slug="espaguetis-con-gambas" class="lema__plato" desde="izq" sentido={-1} sizes="(max-width: 899px) 88vw, 680px" />
+        <div class="lema__txt">
+          <p class="lema__frase" data-palabras>{hero.lema}</p>
+          <ul class="lema__ben">{hero.beneficios.map((b) => <li>{b}</li>)}</ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cinta de platos -->
+    <div class="cinta t-crema" data-cinta>
+      {filas.map((fila) => (
+        <ul class="cinta__fila">
+          {fila.map((p) => (
+            <li>
+              <span class="mini"><img src={fotoPlato(p.slug, 480)} alt="" width="480" height="480" loading="lazy" decoding="async" style={recorte(p.slug)} /></span>
+              {p.nombre}
+            </li>
+          ))}
+        </ul>
+      ))}
+    </div>
+
+    <!-- 3 · Oliva -->
+    <section class="panel t-oliva proceso" id="proceso">
+      <div class="proceso__fijo">
+        <div class="panel__in">
+          <h2>¿Cómo es el proceso?</h2>
+          <ol class="pasos">
+            {proceso.map((p, i) => (
+              <li style={`--i:${i}`}>
+                <span class="pasos__n" aria-hidden="true">{i + 1}</span>
+                <div><h3>{p.titulo}</h3><p>{p.texto}</p></div>
+              </li>
+            ))}
+          </ol>
+          <Plato slug="salmorejo-completo" class="proceso__plato" desde="der" sizes="(max-width: 899px) 70vw, 760px" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 · Berenjena, con el bono en mostaza y las parejas en teja -->
+    <section class="panel t-berenjena precios" id="precios" data-sin-escala>
+      <div class="panel__in">
+        <div class="precios__cab">
+          <h2>Precios</h2>
+          <p>{precios.sub}</p>
+        </div>
+        <article class="plan">
+          <h3>{suelta.titulo}</h3>
+          <p class="plan__precio">{suelta.precio}</p>
+          <p class="plan__texto">{suelta.texto}</p>
+          <ul>{suelta.incluye.map((x) => <li>{x}</li>)}</ul>
+          <a href="#reservar" class="btn">Pedir cita</a>
+        </article>
+        <article class="plan plan--bono t-mostaza">
+          <h3>{bono.titulo}</h3>
+          <p class="plan__precio">{bono.precio}</p>
+          <p class="plan__antes">Antes <s>{bono.antes}</s> · ahorras {bono.ahorro}</p>
+          <p class="plan__texto">{bono.texto}</p>
+          <ul>{bono.incluye.map((x) => <li>{x}</li>)}</ul>
+          <a href="#reservar" class="btn">Pedir cita</a>
+        </article>
+        <Plato slug="bowl-de-frutas-con-yogur" class="precios__plato" desde="der" sentido={-1} sizes="380px" />
+        <aside class="parejas t-teja">
+          <div class="parejas__t">
+            <h3>{precios.parejas.titulo}</h3>
+            <p>{precios.parejas.texto}</p>
+          </div>
+          <dl>{parejas.map((p) => <div><dt>{p.que}</dt><dd>{p.precio}{p.nota && <small>{p.nota}</small>}</dd></div>)}</dl>
+          <a href="#reservar" class="btn" data-rv-ir="pareja">{precios.parejas.boton}</a>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 5 · Crema: el calendario -->
+    <section class="panel t-crema reserva" id="reservar" data-sin-escala>
+      <div class="panel__in">
+        <div class="reserva__cab">
+          <h2>{reserva.titulo}</h2>
+          <p>{reserva.sub}</p>
+        </div>
+        <Reserva />
+      </div>
+    </section>
+
+    <!-- 6 · Teja -->
+    <section class="panel t-teja valores" id="por-que">
+      <div class="panel__in">
+        <h2>¿Por qué elegir mi consulta?</h2>
+        <Plato slug="ensalada-de-boniato-y-garbanzos" class="valores__plato" desde="izq" sentido={-1} sizes="(max-width: 899px) 80vw, 640px" />
+        <ul class="valores__l">
+          {valores.map((v) => <li><h3>{v.titulo}</h3><p>{v.texto}</p></li>)}
+        </ul>
+      </div>
+    </section>
+
+    <!-- 7 · Crema -->
+    <section class="panel t-crema sobre" id="sobre-mi">
+      <div class="panel__in">
+        <h2>{sobreMi.titulo}</h2>
+        <figure class="sobre__foto">
+          <img src={marca.foto} alt={`${marca.nombreCompleto}, dietista-nutricionista colegiada en Boadilla del Monte`} width="200" height="200" loading="lazy" decoding="async" />
+          <figcaption><b>{marca.nombreCompleto}</b>{sobreMi.rol}</figcaption>
+        </figure>
+        <p class="sobre__sub">{sobreMi.sub}</p>
+        <div class="sobre__txt">{sobreMi.parrafos.map((p) => <p>{p}</p>)}</div>
+      </div>
+    </section>
+
+    <!-- 8 · Berenjena -->
+    <section class="panel t-berenjena resenas" id="resenas">
+      <div class="panel__in">
+        <p class="resenas__frase">{prueba}</p>
+        <div class="resenas__t">
+          <h2>{resenas.titulo}</h2>
+          <p class="nota"><b>{hero.google.nota}</b> <span class="nota__e" aria-hidden="true">★★★★★</span> {hero.google.texto}</p>
+          <p>{resenas.texto} <a href={resenas.enlace} target="_blank" rel="noopener" class="enl">{resenas.enlaceTexto}</a>.</p>
+        </div>
+        <Plato slug="tostadas-con-guacamole-y-huevo" class="resenas__plato" desde="der" sentido={-1} sizes="(max-width: 899px) 80vw, 620px" />
+      </div>
+    </section>
+
+    <!-- 9 · Oliva -->
+    <section class="panel t-oliva material" id="material">
+      <div class="panel__in">
+        <div class="material__cab">
+          <h2>{material.titulo}</h2>
+          <p>{material.sub}</p>
+        </div>
+        <ul class="temas">
+          {material.temas.map((t) => <li><h3>{t.titulo}</h3><p>{t.texto}</p></li>)}
+        </ul>
+      </div>
+    </section>
+
+    <!-- 10 · Mostaza -->
+    <section class="panel t-mostaza faq" id="faq">
+      <div class="panel__in">
+        <div class="faq__cab">
+          <h2>{faq.titulo}</h2>
+          <p>{faq.sub}</p>
+        </div>
+        <Plato slug="tostas-de-salmon-ahumado" class="faq__plato" desde="izq" sizes="520px" />
+        <div class="faq__l">
+          {faq.items.map((f) => <details><summary><span>{f.p}</span><i aria-hidden="true"></i></summary><p>{f.r}</p></details>)}
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 · Crema -->
+    <section class="panel t-crema donde" id="donde" data-sin-escala>
+      <div class="panel__in">
+        <div class="donde__t">
+          <h2>{lugar.titulo}</h2>
+          <p class="donde__dir">{lugar.direccion}</p>
+          <dl>
+            <div><dt>Teléfono</dt><dd><a href={lugar.tel}>{lugar.telefono}</a></dd></div>
+            <div><dt>Horario</dt><dd>{lugar.horario}</dd></div>
+          </dl>
+          <div class="donde__cta">
+            <a href={lugar.tel} class="btn">Llamar al {lugar.telefonoCorto}</a>
+            <a href={lugar.whatsapp} target="_blank" rel="noopener" class="enl">Escribir por WhatsApp</a>
+          </div>
+        </div>
+        <div class="donde__mapa"><iframe src={lugar.mapa} title={lugar.mapaTitulo} loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+      </div>
+    </section>
+
+    <!-- 12 · Oliva -->
+    <section class="panel t-oliva texto">
+      <div class="panel__in">
+        <h2>{seo.titulo}</h2>
+        <div class="texto__c">{seo.parrafos.map((p) => <p>{p}</p>)}</div>
+      </div>
+    </section>
+
+    <!-- 13 · Teja -->
+    <section class="panel t-teja fin">
+      <div class="panel__in">
+        <h2 data-lineas>{cierre.titulo}</h2>
+        <p>{cierre.texto}</p>
+        <a href="#reservar" class="btn">{cierre.boton}</a>
+        <Plato slug="pulpo-a-la-gallega" class="fin__plato" desde="der" sizes="(max-width: 899px) 110vw, 800px" />
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie t-berenjena">
+    <p class="pie__m">{marca.nombre}</p>
+    <p class="pie__rol">{marca.titulo} · Col. {marca.colegiada}</p>
+    <ul class="pie__c">
+      <li><a href={lugar.tel}>{lugar.telefonoCorto}</a></li>
+      <li><a href={lugar.whatsapp} target="_blank" rel="noopener">WhatsApp</a></li>
+      <li><a href={`mailto:${lugar.email}`}>{lugar.email}</a></li>
+    </ul>
+    <ul class="pie__l">{legales.map((l) => <li><a href={l.href}>{l.texto}</a></li>)}</ul>
+    <p class="pie__copy">{copy}</p>
+  </footer>
+</div>
+</Diseno>
+
+<script>
+  import '../components/diseno/p4/mercado.ts';
+</script>
+
+<style is:global>
+  /* Todo va colgado de .d4 (esta hoja solo se carga en /4). */
+  html { scroll-padding-top: 0; }
+  body { background: #B44126; }
+  .d4 {
+    --teja: #B44126; --oliva: #55612B; --mostaza: #E8AE2F; --crema: #F7EDD8; --berenjena: #2B1826; --nata: #FBF1DE;
+    --serif: 'Besley Variable', 'Clarendon', 'Rockwell', Georgia, serif;
+    --sans: 'Work Sans Variable', 'Helvetica Neue', Arial, sans-serif;
+    --p-xl: 660; --p-tit: 620; --p-num: 700;   /* pesos de la Clarendon: en grande, en titulillos y en cifras */
+    --pad: clamp(20px, 4.6vw, 76px);
+    --f-giga: clamp(2.9rem, min(7.2vw, 12.6svh), 7.4rem);
+    --f-mega: clamp(2.05rem, min(4.7vw, 9.2svh), 4.7rem);
+    --f-h2: clamp(2rem, min(4.1vw, 8svh), 4rem);
+    --f-h3: clamp(1.25rem, 1.75vw, 1.7rem);
+    --f-lead: clamp(1.08rem, 1.3vw, 1.26rem);
+    --sale: cubic-bezier(.16, 1, .3, 1);
+    /* lo que lee el calendario de reserva */
+    --d-surface: #FFFAEF; --d-line: #D9C9AC; --d-radius: 2px; --d-radius-sm: 2px; --d-pill: 2px; --d-shadow: none;
+    --d-font: var(--sans); --d-display: var(--serif); --d-ink: var(--berenjena); --d-muted: #644640;
+    --d-accent: var(--mostaza); --d-accent-2: #B98510; --d-on-accent: var(--berenjena); --d-kicker: #644640; --d-soft: #EDE0C4; --d-link: #47521F;
+    font: 400 clamp(1.03rem, .9rem + .2vw, 1.15rem)/1.58 var(--sans); letter-spacing: -.004em; color: var(--berenjena);
+  }
+  .d4 ::selection { background: var(--mostaza); color: var(--berenjena); }
+  .d4 :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+  .d4 h1, .d4 h2 { font-family: var(--serif); font-weight: var(--p-xl); letter-spacing: -.022em; text-wrap: balance; }
+  .d4 h3 { font-family: var(--serif); font-weight: var(--p-tit); letter-spacing: -.012em; text-wrap: balance; }
+  .d4 p { text-wrap: pretty; }
+
+  /* Los cinco campos de color y su tinta */
+  .d4 .t-teja { --campo: var(--teja); --tinta: var(--nata); --tinta-2: #FCE9DD; --raya: rgba(251, 241, 222, .34); --acento: #F6CB63; --btn: var(--nata); --btn-t: var(--berenjena); }
+  .d4 .t-oliva { --campo: var(--oliva); --tinta: var(--nata); --tinta-2: #E6E8CB; --raya: rgba(251, 241, 222, .3); --acento: #EDB93C; --btn: var(--mostaza); --btn-t: var(--berenjena); }
+  .d4 .t-mostaza { --campo: var(--mostaza); --tinta: var(--berenjena); --tinta-2: #4B3015; --raya: rgba(43, 24, 38, .3); --acento: #8A2C14; --btn: var(--berenjena); --btn-t: var(--nata); }
+  .d4 .t-crema { --campo: var(--crema); --tinta: var(--berenjena); --tinta-2: #644640; --raya: rgba(43, 24, 38, .22); --acento: var(--teja); --btn: var(--teja); --btn-t: var(--nata); }
+  .d4 .t-berenjena { --campo: var(--berenjena); --tinta: var(--nata); --tinta-2: #D5C2CA; --raya: rgba(251, 241, 222, .24); --acento: var(--mostaza); --btn: var(--mostaza); --btn-t: var(--berenjena); }
+  .d4 .t-teja, .d4 .t-oliva, .d4 .t-mostaza, .d4 .t-crema, .d4 .t-berenjena { background: var(--campo); color: var(--tinta); }
+
+  /* Botones: rectos, de color plano. El muelle lo pone el guion. */
+  .d4 .btn {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 28px;
+    background: var(--btn); color: var(--btn-t); font: 560 1.03rem/1 var(--sans); text-decoration: none; white-space: nowrap;
+    transition: background-color .2s, color .2s;
+  }
+  .d4 .btn--s { min-height: 44px; padding: 0 20px; font-size: .97rem; }
+  .d4 .btn:hover { background: var(--tinta); color: var(--campo); }
+  .d4 .t-teja .btn:hover, .d4 .cab .btn:hover { background: var(--mostaza); color: var(--berenjena); }
+  .d4 .enl { color: inherit; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .28em; transition: text-underline-offset .25s var(--sale); }
+  .d4 .enl:hover { text-underline-offset: .12em; }
+  .d4 .nota { font-size: 1rem; color: var(--tinta); }
+  .d4 .nota b { font: var(--p-num) 1.4rem/1 var(--serif); margin-right: .15em; }
+  .d4 .nota__e { color: var(--acento); letter-spacing: .12em; }
+
+  /* Cabecera: va con el primer mantel y queda tapada con él */
+  .d4 .cab {
+    position: sticky; top: 0; z-index: 1; height: 0; background: none; color: var(--nata);
+  }
+  .d4 .cab > * { position: absolute; top: 22px; }
+  .d4 .cab nav { left: var(--pad); display: flex; gap: clamp(18px, 2.6vw, 40px); line-height: 44px; }
+  .d4 .cab nav a { text-decoration: none; font-weight: 500; }
+  .d4 .cab nav a:hover { text-decoration: underline; text-underline-offset: .3em; }
+  .d4 .cab .btn { right: var(--pad); }
+  /* Al dejar atrás el primer mantel: el nombre (vuelve arriba) y el botón de cita, como dos etiquetas */
+  .d4 .fija { position: fixed; top: 18px; z-index: 60; --btn: var(--berenjena); --btn-t: var(--nata); --tinta: var(--mostaza); --campo: var(--berenjena); visibility: hidden; }
+  .d4 .fija.is-clara { --btn: var(--nata); --btn-t: var(--berenjena); }
+  .d4 .fija--c { right: var(--pad); }
+  .d4 .fija--m { left: var(--pad); display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; background: var(--btn); color: var(--btn-t); font: var(--p-tit) 1.0625rem/1 var(--serif); letter-spacing: -.005em; text-decoration: none; white-space: nowrap; transition: background-color .2s, color .2s; }
+
+  /* Los manteles */
+  .d4 main { position: relative; }
+  .d4 .marca { display: block; height: 1px; margin-bottom: -1px; pointer-events: none; }
+  .d4 .panel { position: relative; z-index: 2; overflow: hidden; overflow: clip; }
+  .d4 .panel.hero { z-index: 0; }
+  .d4 .panel.is-pegado { position: sticky; margin-bottom: var(--espera, 0px); }
+  .d4 .panel.is-pegado:not(.hero):not(.is-sec) { --espera: 14svh; }
+  .d4 .panel.is-pegado.is-alto:not(.is-sec) { --espera: 46svh; }
+  .d4 .panel.hero.is-pegado.is-alto { --espera: 24svh; }
+  .d4 .panel__in { position: relative; min-height: 100vh; min-height: 100svh; padding: clamp(92px, 13svh, 132px) var(--pad) clamp(40px, 7svh, 76px); }
+  .d4 .hero .panel__in { padding-top: clamp(84px, 11.5svh, 116px); padding-bottom: clamp(28px, 4.4svh, 48px); }
+  .d4 .panel__velo { position: absolute; inset: 0; z-index: 5; background: #170A13; opacity: 0; pointer-events: none; }
+
+  /* Los platos */
+  .d4 .plato { position: absolute; aspect-ratio: 1; border-radius: 50%; }
+  .d4 .plato__entra, .d4 .plato__gira, .d4 .plato__toca { width: 100%; height: 100%; border-radius: 50%; }
+  .d4 .plato__disco { position: relative; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; }
+  .d4 .plato__disco img, .d4 .mini img { position: absolute; max-width: none; }
+
+  /* 1 · Hero */
+  .d4 .hero .panel__in { display: grid; grid-template-rows: 1fr auto; gap: clamp(20px, 4svh, 40px); }
+  .d4 .hero__txt { align-self: center; max-width: min(60vw, 900px); position: relative; z-index: 2; }
+  .d4 .hero h1 { font-size: clamp(3rem, min(8.6vw, 15.6svh), 8.8rem); line-height: .96; letter-spacing: -.03em; }
+  .d4 .h1__nombre { display: block; }
+  .d4 .h1__nombre .l { white-space: nowrap; }
+  .d4 .hero .h1__que { font-size: .255em; font-weight: 500; line-height: 1.15; letter-spacing: -.012em; margin-top: .95em; padding-bottom: .16em; }
+  .d4 .l { display: block; overflow: hidden; padding: .06em 0 .1em; margin: -.06em 0 -.1em; }
+  .d4 .l > span { display: block; }
+  .d4 .hero { --D: min(88svh, 54vw, 800px); }
+  .d4 .hero__p, .d4 .hero__sigue { max-width: min(33em, calc(100vw - var(--pad) - var(--D) * .83 - 30px)); }
+  .d4 .hero__p { margin-top: clamp(18px, 3.4svh, 34px); font-size: var(--f-lead); line-height: 1.5; color: var(--tinta-2); }
+  .d4 .hero__sigue { margin-top: .7em; font-weight: 600; }
+  .d4 .hero__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 30px; margin-top: clamp(20px, 3.6svh, 36px); }
+  .d4 .hero__pie { position: relative; z-index: 2; max-width: min(56vw, 820px); display: grid; gap: 10px; padding-top: 16px; border-top: 1px solid var(--raya); }
+  .d4 .sello { display: flex; flex-wrap: wrap; gap: 4px 0; font-size: .96rem; font-weight: 500; }
+  .d4 .sello li + li::before { content: ''; display: inline-block; width: 1px; height: .9em; margin: 0 14px; background: currentColor; opacity: .5; vertical-align: -.08em; }
+  .d4 .hero__plato { width: var(--D); right: calc(var(--D) * -.17); top: 50%; margin-top: calc(var(--D) * -.42); }
+
+  /* 2 · Lema */
+  .d4 .lema .panel__in { display: grid; grid-template-columns: minmax(0, 4.3fr) minmax(0, 8fr); align-items: center; }
+  .d4 .lema__txt { grid-column: 2; position: relative; z-index: 2; }
+  .d4 .lema__frase { font: var(--p-xl) clamp(2.05rem, min(5.8vw, 11svh), 5.7rem)/1.03 var(--serif); letter-spacing: -.026em; max-width: 13.5em; text-wrap: balance; }
+  .d4 .lema__ben { display: flex; flex-wrap: wrap; gap: 0 clamp(24px, 3.4vw, 56px); margin-top: clamp(28px, 6svh, 64px); font-size: var(--f-lead); font-weight: 500; }
+  .d4 .lema__ben li { padding-top: 12px; border-top: 1px solid var(--tinta); }
+  .d4 .lema__plato { --D: min(80svh, 44vw, 700px); width: var(--D); left: calc(var(--D) * -.3); bottom: calc(var(--D) * -.18); }
+
+  /* Cinta */
+  .d4 .cinta { position: relative; z-index: 2; overflow: hidden; overflow: clip; padding: clamp(26px, 5svh, 52px) 0; display: grid; gap: clamp(4px, 1.2svh, 14px); }
+  .d4 .cinta__fila { display: flex; width: max-content; white-space: nowrap; font: var(--p-tit) clamp(1.7rem, 3.7vw, 3.5rem)/1.3 var(--serif); letter-spacing: -.018em; }
+  .d4 .cinta__fila + .cinta__fila { color: var(--teja); }
+  .d4 .cinta__fila li { display: flex; align-items: center; gap: .32em; padding-right: .55em; }
+  .d4 .mini { position: relative; flex: none; width: 1.12em; height: 1.12em; border-radius: 50%; overflow: hidden; }
+
+  /* 3 · Proceso */
+  .d4 .proceso .panel__in { display: grid; align-content: center; gap: clamp(24px, 5svh, 52px); }
+  .d4 .proceso h2 { font-size: var(--f-h2); line-height: 1; max-width: 9em; }
+  .d4 .pasos { display: grid; gap: clamp(18px, 3.6svh, 38px); max-width: min(62vw, 880px); position: relative; z-index: 2; }
+  .d4 .pasos li { display: grid; grid-template-columns: clamp(52px, 5.4vw, 84px) 1fr; align-items: start; margin-left: calc(var(--i) * clamp(0px, 4.4vw, 70px)); }
+  .d4 .pasos__n { font: var(--p-num) clamp(3rem, 4.8vw, 4.6rem)/.86 var(--serif); color: var(--acento); }
+  .d4 .pasos h3 { font-size: var(--f-h3); line-height: 1.1; }
+  .d4 .pasos p { margin-top: .4em; max-width: 34em; color: var(--tinta-2); }
+  .d4 .proceso__plato { --D: min(86svh, 50vw, 800px); width: var(--D); right: calc(var(--D) * -.24); top: 50%; margin-top: calc(var(--D) * -.5); }
+  .d4 .proceso.is-sec { height: 290svh; }
+  .d4 .proceso.is-sec .proceso__fijo { position: sticky; top: 0; height: 100svh; overflow: hidden; overflow: clip; }
+
+  /* 4 · Precios */
+  .d4 .precios .panel__in { padding: 0; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto; }
+  .d4 .precios__cab { padding: clamp(96px, 14svh, 140px) var(--pad) 0; }
+  .d4 .precios__cab h2 { font-size: var(--f-giga); line-height: .95; letter-spacing: -.028em; }
+  .d4 .precios__cab p { margin-top: 14px; font-size: var(--f-lead); color: var(--tinta-2); }
+  .d4 .plan { padding: clamp(36px, 6svh, 64px) var(--pad) clamp(44px, 7svh, 72px); }
+  .d4 .plan--bono { grid-column: 2; grid-row: 1 / 3; padding-top: clamp(96px, 14svh, 140px); display: flex; flex-direction: column; justify-content: flex-end; }
+  .d4 .plan h3 { font-size: var(--f-h3); }
+  .d4 .plan__precio { font: var(--p-num) clamp(4.2rem, 8.4vw, 8rem)/.95 var(--serif); letter-spacing: -.035em; margin-top: .1em; }
+  .d4 .plan__antes { font-weight: 600; margin-top: .9em; }
+  .d4 .plan__texto { font-size: var(--f-lead); font-weight: 500; margin-top: .9em; }
+  .d4 .plan__antes + .plan__texto { margin-top: .3em; }
+  .d4 .plan ul { margin: clamp(18px, 3svh, 28px) 0 clamp(22px, 3.6svh, 34px); max-width: 30em; }
+  .d4 .plan li { padding: 11px 0; border-top: 1px solid var(--raya); color: var(--tinta-2); }
+  .d4 .plan li:last-child { border-bottom: 1px solid var(--raya); }
+  .d4 .plan .btn { align-self: flex-start; }
+  .d4 .precios__plato { --D: min(42svh, 27vw, 400px); width: var(--D); left: calc(54.55% - var(--D) / 2); top: calc(var(--D) * -.46); z-index: 3; }
+  .d4 .parejas { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.5fr) auto; align-items: center; gap: clamp(24px, 4vw, 64px); padding: clamp(36px, 6svh, 60px) var(--pad); }
+  .d4 .parejas h3 { font-size: clamp(1.5rem, 2.3vw, 2.2rem); line-height: 1.06; letter-spacing: -.02em; }
+  .d4 .parejas__t p { margin-top: .5em; color: var(--tinta-2); max-width: 26em; }
+  .d4 .parejas dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(16px, 2.2vw, 36px); margin: 0; }
+  .d4 .parejas dl > div { padding-top: 12px; border-top: 1px solid var(--raya); }
+  .d4 .parejas dt { font-size: .95rem; color: var(--tinta-2); }
+  .d4 .parejas dd { margin: 2px 0 0; font: var(--p-num) clamp(1.7rem, 2.5vw, 2.4rem)/1.1 var(--serif); letter-spacing: -.02em; }
+  .d4 .parejas dd small { display: block; font: 500 .9rem/1.3 var(--sans); color: var(--tinta-2); margin-top: 4px; }
+
+  /* 5 · Reserva */
+  .d4 .reserva .panel__in { display: grid; gap: clamp(28px, 5svh, 52px); align-content: start; }
+  .d4 .reserva__cab { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 40px); align-items: end; }
+  .d4 .reserva__cab h2 { font-size: var(--f-h2); line-height: 1; }
+  .d4 .reserva__cab p { font-size: var(--f-lead); color: var(--tinta-2); max-width: 26em; }
+  .d4 .rv__tab { font-weight: 600; min-height: 44px; }
+  .d4 .le { box-shadow: none; }
+  .d4 .le__kicker { background: none; padding: 0; text-transform: none; letter-spacing: 0; font-size: .95rem; font-weight: 600; }
+  .d4 .le__dot { display: none; }
+  .d4 .le__titulo { font-weight: 620; font-size: 1.45rem; line-height: 1.15; letter-spacing: -.015em; }
+
+  /* 6 · Valores */
+  .d4 .valores .panel__in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr; gap: clamp(24px, 5svh, 56px) 0; }
+  .d4 .valores h2 { grid-column: 1 / -1; font-size: var(--f-h2); line-height: 1; }
+  .d4 .valores__l { grid-column: 2; align-self: end; position: relative; z-index: 2; }
+  .d4 .valores__l li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 0 clamp(16px, 2.4vw, 40px); align-items: baseline; padding: clamp(14px, 2.6svh, 24px) 0; border-top: 1px solid var(--raya); }
+  .d4 .valores__l h3 { font-size: clamp(1.2rem, 1.6vw, 1.55rem); line-height: 1.15; }
+  .d4 .valores__l p { color: var(--tinta-2); }
+  .d4 .valores__plato { --D: min(82svh, 45vw, 720px); width: var(--D); left: calc(var(--D) * -.26); bottom: calc(var(--D) * -.2); }
+
+  /* 7 · Sobre María */
+  .d4 .sobre .panel__in { background: var(--campo); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: 1fr auto; gap: clamp(28px, 6svh, 60px) clamp(28px, 5vw, 80px); }
+  .d4 .sobre h2 { grid-column: 1 / -1; font-size: var(--f-giga); line-height: .98; letter-spacing: -.028em; max-width: 8.4em; align-self: center; }
+  .d4 .sobre__foto { position: absolute; right: var(--pad); top: clamp(92px, 13svh, 132px); width: 200px; }
+  .d4 .sobre__foto img { width: 200px; height: 200px; mix-blend-mode: multiply; }
+  .d4 .sobre__foto figcaption { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--tinta); font-size: .92rem; line-height: 1.4; color: var(--tinta-2); }
+  .d4 .sobre__foto b { display: block; font: var(--p-tit) 1.12rem/1.2 var(--serif); letter-spacing: -.01em; color: var(--tinta); margin-bottom: 4px; }
+  .d4 .sobre__sub { font: var(--p-tit) clamp(1.3rem, 2vw, 1.9rem)/1.16 var(--serif); letter-spacing: -.016em; padding-top: clamp(18px, 3svh, 28px); border-top: 1px solid var(--tinta); }
+  .d4 .sobre__txt { columns: 2; column-gap: clamp(24px, 3vw, 48px); padding-top: clamp(18px, 3svh, 28px); border-top: 1px solid var(--tinta); color: var(--tinta-2); }
+  .d4 .sobre__txt p { break-inside: avoid; }
+  .d4 .sobre__txt p + p { margin-top: 1em; }
+  .d4 .sobre__txt p:first-child { color: var(--tinta); }
+
+  /* 8 · Reseñas */
+  .d4 .resenas .panel__in { display: grid; grid-template-rows: 1fr auto; gap: clamp(28px, 6svh, 60px); }
+  .d4 .resenas__frase { grid-row: 1; align-self: center; font: var(--p-xl) var(--f-mega)/1.06 var(--serif); letter-spacing: -.024em; max-width: 14em; text-wrap: balance; position: relative; z-index: 2; }
+  .d4 .resenas__t { grid-row: 2; max-width: 30em; display: grid; gap: 10px; padding-top: 18px; border-top: 1px solid var(--raya); position: relative; z-index: 2; }
+  .d4 .resenas h2 { font-size: var(--f-h3); color: var(--acento); }
+  .d4 .resenas__t > p:last-child { color: var(--tinta-2); }
+  .d4 .resenas__t .enl { color: var(--tinta); }
+  .d4 .resenas__plato { --D: min(70svh, 40vw, 640px); width: var(--D); right: calc(var(--D) * -.14); bottom: calc(var(--D) * -.24); }
+
+  /* 9 · Material */
+  .d4 .material .panel__in { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(28px, 5vw, 80px); align-items: start; }
+  .d4 .material__cab { position: sticky; top: clamp(92px, 13svh, 132px); }
+  .d4 .material h2 { font-size: clamp(1.9rem, 3.3vw, 3.2rem); line-height: 1.02; }
+  .d4 .material__cab p { margin-top: 18px; font-size: var(--f-lead); color: var(--tinta-2); max-width: 20em; }
+  .d4 .temas li { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0 clamp(16px, 2.4vw, 40px); align-items: baseline; padding: clamp(14px, 2.4svh, 22px) 0; border-top: 1px solid var(--raya); }
+  .d4 .temas li:last-child { border-bottom: 1px solid var(--raya); }
+  .d4 .temas h3 { font-size: clamp(1.3rem, 2.05vw, 1.95rem); line-height: 1.12; letter-spacing: -.018em; }
+  .d4 .temas p { color: var(--tinta-2); }
+
+  /* 10 · Preguntas */
+  .d4 .faq .panel__in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 80px); align-items: start; align-content: center; }
+  .d4 .faq h2 { font-size: var(--f-h2); line-height: 1; }
+  .d4 .faq .panel__in { align-content: start; padding-top: clamp(110px, 18svh, 190px); }
+  .d4 .faq__l { position: relative; z-index: 2; }
+  .d4 .faq__plato { --D: min(60svh, 35vw, 540px); width: var(--D); left: calc(var(--D) * -.16); bottom: calc(var(--D) * -.3); }
+  .d4 .faq__cab p { margin-top: 18px; font-size: var(--f-lead); color: var(--tinta-2); max-width: 20em; }
+  .d4 .faq details { border-top: 1px solid var(--tinta); }
+  .d4 .faq details:last-child { border-bottom: 1px solid var(--tinta); }
+  .d4 .faq summary { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 20px; padding: clamp(16px, 2.8svh, 26px) 0; font: var(--p-tit) clamp(1.15rem, 1.7vw, 1.55rem)/1.2 var(--serif); letter-spacing: -.012em; }
+  .d4 .faq summary i { position: relative; width: 22px; height: 22px; transition: transform .45s var(--sale); }
+  .d4 .faq summary i::before, .d4 .faq summary i::after { content: ''; position: absolute; left: 0; top: 10px; width: 22px; height: 2px; background: currentColor; }
+  .d4 .faq summary i::after { transform: rotate(90deg); }
+  .d4 .faq details[open] summary i { transform: rotate(45deg); }
+  .d4 .faq details p { padding: 0 42px clamp(18px, 3svh, 28px) 0; max-width: 38em; color: var(--tinta-2); }
+  @supports (interpolate-size: allow-keywords) {
+    .d4 .faq details { interpolate-size: allow-keywords; }
+    .d4 .faq details::details-content { block-size: 0; overflow: hidden; opacity: 0; transition: block-size .5s var(--sale), opacity .35s, content-visibility .5s allow-discrete; }
+    .d4 .faq details[open]::details-content { block-size: auto; opacity: 1; }
+  }
+
+  /* 11 · Dónde */
+  .d4 .donde .panel__in { padding: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .d4 .donde__t { padding: clamp(96px, 14svh, 140px) var(--pad) clamp(44px, 7svh, 76px); align-self: center; }
+  .d4 .donde h2 { font-size: var(--f-h2); line-height: 1; }
+  .d4 .donde__dir { margin-top: clamp(22px, 4svh, 40px); font: var(--p-tit) clamp(1.15rem, 1.55vw, 1.45rem)/1.3 var(--serif); letter-spacing: -.01em; max-width: 21em; }
+  .d4 .donde dl { margin: clamp(22px, 4svh, 36px) 0 0; display: grid; }
+  .d4 .donde dl > div { display: grid; grid-template-columns: 6.5em 1fr; padding: 12px 0; border-top: 1px solid var(--raya); }
+  .d4 .donde dl > div:last-child { border-bottom: 1px solid var(--raya); }
+  .d4 .donde dt { color: var(--tinta-2); }
+  .d4 .donde dd { margin: 0; font-weight: 500; }
+  .d4 .donde dd a { text-decoration: none; }
+  .d4 .donde__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 30px; margin-top: clamp(24px, 4svh, 40px); }
+  .d4 .donde__mapa { position: relative; min-height: 60svh; background: #E9DCC3; }
+  .d4 .donde__mapa iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+  /* 12 · Texto */
+  .d4 .texto .panel__in { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(28px, 5vw, 80px); align-content: center; align-items: start; }
+  .d4 .texto h2 { font-size: clamp(1.9rem, 3.3vw, 3.2rem); line-height: 1.02; }
+  .d4 .texto__c { columns: 2; column-gap: clamp(24px, 3.4vw, 52px); color: var(--tinta-2); }
+  .d4 .texto__c p { break-inside: avoid; }
+  .d4 .texto__c p + p { margin-top: 1em; }
+  .d4 .texto__c p:first-child { color: var(--tinta); }
+
+  /* 13 · Cierre */
+  .d4 .fin .panel__in { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: clamp(18px, 3.4svh, 32px); }
+  .d4 .fin h2 { font-size: var(--f-giga); line-height: .98; letter-spacing: -.028em; max-width: 7.6em; position: relative; z-index: 2; }
+  .d4 .fin p { max-width: 27em; font-size: var(--f-lead); color: var(--tinta-2); position: relative; z-index: 2; }
+  .d4 .fin .btn { position: relative; z-index: 2; }
+  .d4 .fin__plato { --D: min(96svh, 56vw, 800px); width: var(--D); right: calc(var(--D) * -.12); bottom: calc(var(--D) * -.3); }
+
+  /* Pie */
+  .d4 .pie { position: relative; z-index: 2; padding: clamp(48px, 9svh, 96px) var(--pad) 112px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto; gap: 8px clamp(24px, 4vw, 64px); align-items: start; }
+  .d4 .pie__m { font: var(--p-xl) clamp(1.9rem, 3.2vw, 3rem)/1 var(--serif); letter-spacing: -.022em; }
+  .d4 .pie__rol { grid-column: 1; color: var(--tinta-2); }
+  .d4 .pie__c { grid-column: 2; grid-row: 1 / 3; display: grid; gap: 2px; }
+  .d4 .pie__l { grid-column: 3; grid-row: 1 / 3; display: grid; gap: 2px; }
+  .d4 .pie a { display: inline-block; padding: 9px 0; text-decoration: none; overflow-wrap: anywhere; }
+  .d4 .pie a:hover { text-decoration: underline; text-underline-offset: .3em; }
+  .d4 .pie__l a { color: var(--tinta-2); }
+  .d4 .pie__copy { grid-column: 1 / -1; margin-top: clamp(24px, 5svh, 48px); padding-top: 16px; border-top: 1px solid var(--raya); font-size: .92rem; color: var(--tinta-2); }
+
+  /* Lo que el guion anima espera escondido; si no llega, aparece solo. */
+  .d4-js .d4 .hero .l > span { transform: translateY(112%); animation: d4-sube 0s 3s forwards; }
+  .d4-js .d4 .hero [data-sube], .d4-js .d4 .plato:not([data-plato='quieto']) .plato__entra { opacity: 0; animation: d4-sale 0s 3s forwards; }
+  .d4-js.d4-listo .d4 .hero .l > span, .d4-js.d4-listo .d4 .hero [data-sube], .d4-js.d4-listo .d4 .plato .plato__entra { animation: none; }
+  @keyframes d4-sube { to { transform: none; } }
+  @keyframes d4-sale { to { opacity: 1; } }
+  .d4 .pal { display: inline-block; }
+
+  @media (min-width: 900px) and (max-width: 1180px) {
+    .d4 .sello { font-size: .84rem; }
+    .d4 .sello li + li::before { margin: 0 9px; }
+  }
+
+  /* Portátiles bajos: todo un poco más prieto para que cada mantel quepa entero */
+  @media (min-width: 900px) and (max-height: 800px) {
+    .d4 { --f-giga: clamp(2.9rem, min(6.9vw, 11.8svh), 7.4rem); }
+    .d4 .hero h1 { font-size: clamp(3rem, min(8.2vw, 14.6svh), 8.8rem); }
+    .d4 .cab > * { top: 14px; }
+    .d4 .panel__in { padding-top: 84px; padding-bottom: 36px; }
+    .d4 .hero .panel__in { padding-top: 72px; padding-bottom: 22px; gap: 14px; }
+    .d4 .hero__p { font-size: 1.0625rem; margin-top: 14px; }
+    .d4 .hero__sigue { margin-top: .4em; }
+    .d4 .hero__cta { margin-top: 16px; }
+    .d4 .hero .btn { min-height: 48px; }
+    .d4 .hero__pie { gap: 4px; padding-top: 10px; }
+    .d4 .sobre__foto { top: 84px; width: 150px; }
+    .d4 .sobre__foto img { width: 150px; height: 150px; }
+    .d4 .sobre h2 { max-width: 7.4em; }
+    .d4 .precios__cab, .d4 .plan--bono, .d4 .donde__t { padding-top: 84px; }
+  }
+
+  /* Móvil y tableta: otra composición, no la de escritorio encogida */
+  @media (max-width: 899px) {
+    .d4 .cab nav { display: none; }
+    .d4 .cab > * { top: 14px; }
+    .d4 .fija { top: 12px; }
+    .d4 .fija--m { padding: 0 12px; font-size: 1rem; }
+    .d4 .panel__in { padding-top: 84px; padding-bottom: 44px; }
+
+    .d4 .hero .panel__in { display: block; padding-bottom: 0; }
+    .d4 .hero__txt { max-width: none; }
+    .d4 .hero h1 { font-size: clamp(2.8rem, 15.4vw, 6.4rem); }
+    .d4 .hero .h1__que { font-size: clamp(1.12rem, 5.1vw, 1.8rem); margin-top: .8em; }
+    .d4 .hero__pie { max-width: 46vw; margin-top: 40px; padding-bottom: 44px; min-height: 76vw; align-content: start; }
+    .d4 .sello { display: grid; gap: 8px; }
+    .d4 .sello li + li::before { content: none; }
+    .d4 .hero { --D: min(104vw, 620px); }
+    .d4 .hero__p, .d4 .hero__sigue { max-width: 34em; }
+    .d4 .hero__plato { top: auto; margin: 0; bottom: calc(var(--D) * -.1); right: calc(var(--D) * -.52); }
+
+    .d4 .lema .panel__in { display: flex; flex-direction: column; padding-bottom: 0; }
+    .d4 .lema__frase { font-size: clamp(2rem, 9.3vw, 3.8rem); }
+    .d4 .lema__ben { display: grid; gap: 14px; margin-top: 32px; max-width: 15em; }
+    .d4 .lema__plato { position: relative; --D: min(96vw, 560px); left: auto; bottom: auto; order: 2; margin: 28px 0 calc(var(--D) * -.3) calc(var(--D) * -.3 - 20px); flex: none; }
+
+    .d4 .proceso .panel__in { padding-top: 0; display: block; }
+    .d4 .proceso h2 { margin-top: 28px; margin-bottom: 28px; }
+    .d4 .pasos { max-width: none; }
+    .d4 .pasos li { margin-left: 0; grid-template-columns: 54px 1fr; }
+    .d4 .proceso .panel__in { padding-bottom: 0; }
+    .d4 .proceso__plato { position: relative; --D: min(84vw, 480px); right: auto; top: auto; margin: 34px 0 calc(var(--D) * -.38) auto; transform: translateX(30%); }
+
+    .d4 .precios .panel__in { display: block; }
+    .d4 .precios__cab { padding-top: 84px; }
+    .d4 .plan--bono { padding-top: 44px; }
+    .d4 .plan__precio { font-size: clamp(4.2rem, 21vw, 6.4rem); }
+    .d4 .parejas { grid-template-columns: 1fr; align-items: start; gap: 26px; padding-top: 44px; padding-bottom: 48px; }
+    .d4 .parejas dl { grid-template-columns: 1fr; }
+    .d4 .parejas dl > div { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 12px; padding: 12px 0 10px; }
+    .d4 .parejas dd { text-align: right; }
+    .d4 .parejas .btn { justify-self: start; white-space: normal; text-align: center; padding: 14px 22px; line-height: 1.2; }
+
+    .d4 .reserva__cab { grid-template-columns: 1fr; gap: 12px; }
+
+    .d4 .valores .panel__in { display: block; }
+    .d4 .valores__l { margin-top: 28px; }
+    .d4 .valores__l li { grid-template-columns: 1fr; gap: 6px; }
+    .d4 .valores__plato { position: relative; --D: min(86vw, 520px); left: auto; bottom: auto; margin: 26px 0 0 auto; transform: translateX(34%); }
+
+    .d4 .sobre .panel__in { display: block; }
+    .d4 .sobre h2 { font-size: clamp(2.3rem, 10.6vw, 4.8rem); }
+    .d4 .sobre__foto { position: static; width: auto; margin-top: 30px; display: grid; grid-template-columns: 132px 1fr; gap: 18px; align-items: end; }
+    .d4 .sobre__foto img { width: 132px; height: 132px; }
+    .d4 .sobre__foto figcaption { margin: 0; }
+    .d4 .sobre__sub { margin-top: 30px; }
+    .d4 .sobre__txt { columns: 1; margin-top: 26px; }
+
+    .d4 .resenas .panel__in { display: block; padding-bottom: 0; }
+    .d4 .resenas__frase { font-size: clamp(2rem, 9.3vw, 3.8rem); }
+    .d4 .resenas__t { margin-top: 36px; }
+    .d4 .resenas__plato { position: relative; --D: min(88vw, 520px); right: auto; bottom: auto; margin: 36px 0 calc(var(--D) * -.34) auto; transform: translateX(28%); }
+
+    .d4 .material .panel__in, .d4 .faq .panel__in, .d4 .texto .panel__in { display: block; }
+    .d4 .material__cab { position: static; margin-bottom: 30px; }
+    .d4 .temas li { grid-template-columns: 1fr; gap: 6px; }
+    .d4 .faq__l { margin-top: 30px; }
+    .d4 .faq .panel__in { padding-top: 84px; padding-bottom: 52vw; }
+    .d4 .faq__plato { --D: min(74vw, 440px); left: auto; right: calc(var(--D) * -.24); bottom: calc(var(--D) * -.4); }
+    .d4 .precios__plato { display: none; }
+    .d4 .faq details p { padding-right: 0; }
+
+    .d4 .donde .panel__in { display: block; }
+    .d4 .donde__t { padding-top: 84px; padding-bottom: 40px; }
+    .d4 .donde__mapa { min-height: 0; height: 78vw; max-height: 460px; }
+
+    .d4 .texto__c { columns: 1; margin-top: 26px; }
+
+    .d4 .fin .panel__in { justify-content: flex-start; padding-bottom: 0; min-height: 100svh; }
+    .d4 .fin h2 { font-size: clamp(2.6rem, 12.4vw, 5rem); }
+    .d4 .fin__plato { position: relative; --D: min(112vw, 640px); right: auto; bottom: auto; margin: 26px 0 calc(var(--D) * -.42) calc(50% - var(--D) / 2); flex: none; }
+
+    .d4 .pie { grid-template-columns: 1fr; gap: 6px; }
+    .d4 .pie__c, .d4 .pie__l { grid-column: 1; grid-row: auto; margin-top: 18px; }
+  }
+
+  /* Con «reducir movimiento»: manteles en su sitio, platos quietos y la cinta entera a la vista */
+  @media (prefers-reduced-motion: reduce) {
+    .d4 .cinta { padding-left: var(--pad); padding-right: var(--pad); }
+    .d4 .cinta__fila { width: auto; flex-wrap: wrap; white-space: normal; font-size: clamp(1.3rem, 2.4vw, 2rem); gap: 4px 0; }
+  }
+</style>
