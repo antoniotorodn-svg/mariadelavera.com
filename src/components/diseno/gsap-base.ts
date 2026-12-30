@@ -24,7 +24,9 @@ export function conMovimiento(f: (ctx: { movil: boolean }) => void | (() => void
   const mm = gsap.matchMedia();
   mm.add(
     { ok: '(prefers-reduced-motion: no-preference)', movil: '(max-width: 860px), (pointer: coarse)' },
-    (c) => f({ movil: !!c.conditions?.movil }),
+    // matchMedia llama si se cumple CUALQUIERA de las condiciones: sin este
+    // corte, un móvil con «reducir movimiento» animaría igual.
+    (c) => (c.conditions?.ok ? f({ movil: !!c.conditions?.movil }) : undefined),
   );
   return mm;
 }

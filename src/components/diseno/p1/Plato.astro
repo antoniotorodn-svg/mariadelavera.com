@@ -1,0 +1,37 @@
+---
+// Un plato recortado en círculo, como puesto sobre la mesa: sombra fija debajo y
+// la foto dentro de un disco que puede girar (.pl__giro) sin que gire la sombra.
+import { fotoPlato, plato } from '../../../data/platos';
+import { corte } from './cortes';
+interface Props {
+  slug: string;
+  /** Tamaño en pantalla, para elegir la foto de 480 o de 800. */
+  sizes?: string;
+  /** La imagen principal de la página: sin lazy y con prioridad. */
+  principal?: boolean;
+  /** Decorativa (ya nombrada en un pie de foto o repetida): alt vacío. */
+  mudo?: boolean;
+  /** Sin src hasta que haga falta (lo pone el script): va en data-src. */
+  aplazado?: boolean;
+  class?: string;
+}
+const { slug, sizes = '(max-width: 860px) 80vw, 640px', principal = false, mudo = false, aplazado = false, class: clase } = Astro.props;
+const p = plato(slug);
+---
+<div class:list={['pl', clase]} data-plato={slug}>
+  <span class="pl__sombra" aria-hidden="true"></span>
+  <div class="pl__giro">
+    {aplazado
+      ? <img data-src={fotoPlato(slug, 480)} alt="" width="800" height="800" style={corte(slug)} decoding="async" />
+      : <img src={fotoPlato(slug, 800)} srcset={`${fotoPlato(slug, 480)} 480w, ${fotoPlato(slug, 800)} 800w`} sizes={sizes}
+          alt={mudo ? '' : p.nombre} width="800" height="800" style={corte(slug)}
+          loading={principal ? 'eager' : 'lazy'} fetchpriority={principal ? 'high' : undefined} decoding="async" />}
+  </div>
+</div>
+
+<style is:global>
+  .pl { position: relative; display: block; aspect-ratio: 1; border-radius: 50%; }
+  .pl__sombra { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 2px 6px rgba(22, 32, 20, .16), 0 34px 60px -22px rgba(22, 32, 20, .42); }
+  .pl__giro { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: #E9E2D3; }
+  .pl__giro img { position: absolute; max-width: none; display: block; }
+</style>
