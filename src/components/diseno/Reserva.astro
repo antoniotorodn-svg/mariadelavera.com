@@ -1,0 +1,75 @@
+---
+// La reserva de la portada (calendario del panel + lista de espera), para las
+// propuestas de diseño. Funciona igual; los colores salen de las variables
+// --d-* que define cada propuesta.
+import CalendlyEmbed from '../CalendlyEmbed.astro';
+import ListaEspera from '../ListaEspera.astro';
+---
+<div class="rv">
+  <div class="rv__cal">
+    <div class="rv__tabs" role="tablist" aria-label="Modalidad de consulta">
+      <button class="rv__tab is-on" type="button" role="tab" aria-selected="true" data-rv="individual">Individual</button>
+      <button class="rv__tab" type="button" role="tab" aria-selected="false" data-rv="pareja">En pareja</button>
+    </div>
+    <a class="rv__saltar" href="#lista-espera">¿No encuentras hueco? Apúntate a la lista de espera</a>
+    <div class="rv__panel" data-rv-panel="individual"><CalendlyEmbed type="consulta" /></div>
+    <div class="rv__panel" data-rv-panel="pareja" hidden><CalendlyEmbed type="pareja" /></div>
+  </div>
+  <div class="rv__espera"><ListaEspera /></div>
+</div>
+
+<script>
+  function modo(cual: string) {
+    document.querySelectorAll<HTMLElement>('[data-rv]').forEach((b) => {
+      const on = b.dataset.rv === cual;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+    document.querySelectorAll<HTMLElement>('[data-rv-panel]').forEach((p) => { p.hidden = p.dataset.rvPanel !== cual; });
+  }
+  document.querySelectorAll<HTMLElement>('[data-rv]').forEach((b) => b.addEventListener('click', () => modo(b.dataset.rv || 'individual')));
+  // «Reservar cita para 2 personas» abre ya la pestaña de pareja.
+  document.querySelectorAll<HTMLElement>('[data-rv-ir]').forEach((a) => a.addEventListener('click', () => modo(a.dataset.rvIr || 'individual')));
+</script>
+
+<style is:global>
+  .rv {
+    --white: var(--d-surface, #fff);
+    --sand-dark: var(--d-line, #e6e1d9);
+    --radius-md: var(--d-radius, 16px);
+    --radius-sm: var(--d-radius-sm, 10px);
+    --radius-full: var(--d-pill, 999px);
+    --shadow-md: var(--d-shadow, 0 8px 30px rgba(0, 0, 0, .06));
+    --font-body: var(--d-font, inherit);
+    --font-display: var(--d-display, inherit);
+    --text: var(--d-ink, #222);
+    --ink: var(--d-ink, #222);
+    --text-light: var(--d-muted, #666);
+    --cta: var(--d-accent, #F5B800);
+    --cta-dark: var(--d-accent-2, #DFA600);
+    --gold: var(--d-kicker, #7a5c00);
+    --gold-light: var(--d-soft, #F9E8D2);
+    --green-dark: var(--d-link, #2f6f55);
+    --transition-fast: .15s ease;
+    --spacing-sm: 0px;
+    display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 40px); align-items: start;
+  }
+  .rv__cal { min-width: 0; }
+  .rv__tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: var(--d-pill, 999px); background: var(--d-soft, #f3efe8); border: 1px solid var(--d-line, #e6e1d9); }
+  .rv__tab {
+    appearance: none; border: 0; cursor: pointer; padding: 10px 22px; border-radius: var(--d-pill, 999px);
+    background: transparent; color: var(--d-muted, #666); font: 600 15px/1 var(--d-font, inherit);
+  }
+  .rv__tab.is-on { background: var(--d-accent, #F5B800); color: var(--d-on-accent, #1a1a1a); }
+  .rv__tab:focus-visible { outline: 2px solid var(--d-link, #2f6f55); outline-offset: 2px; }
+  .rv__saltar { display: none; margin: 14px 0 0; font: 600 14px/1.3 var(--d-font, inherit); color: var(--d-link, #2f6f55); }
+  .rv__panel { margin-top: 16px; background: #fff; border-radius: var(--d-radius, 16px); border: 1px solid var(--d-line, #e6e1d9); overflow: hidden; min-height: 420px; }
+  .rv__panel[hidden] { display: none; }
+  .rv__panel iframe { border-radius: 0; }
+  .rv .rv__espera .le__btn,
+  .rv .rv__espera .le__opcion input:checked + span { color: var(--d-on-accent, #1a1a1a); }
+  @media (max-width: 900px) {
+    .rv { grid-template-columns: 1fr; }
+    .rv__saltar { display: block; }
+  }
+</style>

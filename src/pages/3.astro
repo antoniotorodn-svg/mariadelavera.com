@@ -1,0 +1,281 @@
+---
+// Propuesta 3 · Noche: fondo oscuro, serif fina y dorado. Tono de consulta
+// privada y cuidada. Cada sección va en dos columnas: el título se queda fijo a
+// la izquierda mientras el contenido pasa por la derecha.
+import '@fontsource-variable/cormorant';
+import '@fontsource-variable/cormorant/wght-italic.css';
+import '@fontsource-variable/outfit';
+import Diseno from '../layouts/Diseno.astro';
+import Reserva from '../components/diseno/Reserva.astro';
+import { marca, hero, proceso, prueba, precios, valores, sobreMi, material, faq, resenas, lugar, seo, cierre, reserva, legales, copy } from '../data/landing';
+const dos = (n: number) => String(n).padStart(2, '0');
+---
+<Diseno n={3} nombre="Noche">
+<div class="d3">
+  <header class="cab">
+    <a href="#top" class="cab__m">{marca.nombre}</a>
+    <nav aria-label="Secciones"><a href="#proceso">Proceso</a><a href="#precios">Precios</a><a href="#sobre-mi">Sobre mí</a><a href="#faq">Dudas</a><a href="#donde">Consulta</a></nav>
+    <a href="#reservar" class="btn btn--linea">Pedir cita</a>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero__retrato"><img src={marca.foto} alt={`${marca.nombreCompleto}, nutricionista colegiada en Boadilla del Monte`} width="200" height="200" /></div>
+      <p class="hero__ante">{marca.titulo} · Colegiada {marca.colegiada}</p>
+      <h1>Nutricionista en <em>Boadilla del Monte</em></h1>
+      <p class="hero__p">{hero.texto}</p>
+      <div class="hero__cta">
+        <a href="#reservar" class="btn btn--oro">Reservar primera consulta</a>
+        <a href={lugar.tel} class="btn btn--linea">Llamar al {lugar.telefonoCorto}</a>
+      </div>
+      <ul class="hero__datos">
+        <li><b>+700</b><span>pacientes atendidos</span></li>
+        <li><b>{hero.google.nota}</b><span><i>★★★★★</i> en Google</span></li>
+        <li><b>21</b><span>días entre revisiones</span></li>
+      </ul>
+    </section>
+
+    <p class="lema"><em>{hero.lema}</em></p>
+
+    <section class="fila" id="proceso">
+      <header><span>01</span><h2>¿Cómo es el proceso?</h2><p>{hero.sigue}</p>
+        <ul class="tics">{hero.beneficios.map(b => <li>{b}</li>)}</ul>
+      </header>
+      <ol class="pasos">
+        {proceso.map((p, i) => <li><span>{dos(i + 1)}</span><div><h3>{p.titulo}</h3><p>{p.texto}</p></div></li>)}
+      </ol>
+    </section>
+
+    <section class="fila" id="precios">
+      <header><span>02</span><h2>Precios</h2><p>{precios.sub}</p></header>
+      <div>
+        <ul class="tarifas">
+          {precios.planes.map(pl => (
+            <li class:list={{ 'es-top': pl.destacado }}>
+              <div class="tarifas__c">
+                <h3>{pl.titulo}{pl.destacado && <em>Ahorras {pl.ahorro}</em>}</h3>
+                <p>{pl.texto}</p>
+                <ul>{pl.incluye.map(x => <li>{x}</li>)}</ul>
+              </div>
+              <div class="tarifas__p"><b>{pl.precio}</b>{pl.antes && <s>{pl.antes}</s>}<a href="#reservar" class:list={['btn', pl.destacado ? 'btn--oro' : 'btn--linea']}>Pedir cita</a></div>
+            </li>
+          ))}
+        </ul>
+        <aside class="parejas">
+          <h3>{precios.parejas.titulo}</h3>
+          <p>{precios.parejas.texto}</p>
+          <p class="parejas__p">{precios.parejas.precios}</p>
+          <a href="#reservar" class="enlace" data-rv-ir="pareja">{precios.parejas.boton} →</a>
+        </aside>
+      </div>
+    </section>
+
+    <section class="reserva" id="reservar">
+      <div class="reserva__t"><span>03</span><h2>{reserva.titulo}</h2><p>{reserva.sub}</p></div>
+      <Reserva />
+    </section>
+
+    <blockquote class="cita"><i>★★★★★</i><p>{prueba}</p><footer>{resenas.texto} <a href={resenas.enlace} target="_blank" rel="noopener">{resenas.enlaceTexto}</a>.</footer></blockquote>
+
+    <section class="fila">
+      <header><span>04</span><h2>¿Por qué elegir mi consulta?</h2><p>Profesionalidad, cercanía y resultados reales.</p></header>
+      <ul class="valores">{valores.map(v => <li><h3>{v.titulo}</h3><p>{v.texto}</p></li>)}</ul>
+    </section>
+
+    <section class="fila" id="sobre-mi">
+      <header><span>05</span><h2>{sobreMi.titulo}</h2><p>{sobreMi.sub}</p></header>
+      <div class="sobre">
+        <img src={marca.foto} alt={marca.nombreCompleto} width="200" height="200" loading="lazy" />
+        <div>
+          <h3>{marca.nombreCompleto}</h3>
+          <p class="sobre__rol">{sobreMi.rol}</p>
+          {sobreMi.parrafos.map(p => <p>{p}</p>)}
+        </div>
+      </div>
+    </section>
+
+    <section class="fila" id="material">
+      <header><span>06</span><h2>{material.titulo}</h2><p>{material.sub}</p></header>
+      <ol class="temas">{material.temas.map((t, i) => <li><span>{dos(i + 1)}</span><h3>{t.titulo}</h3><p>{t.texto}</p></li>)}</ol>
+    </section>
+
+    <section class="fila" id="faq">
+      <header><span>07</span><h2>{faq.titulo}</h2><p>{faq.sub}</p></header>
+      <div class="faq">{faq.items.map(f => <details><summary>{f.p}<i aria-hidden="true">+</i></summary><p>{f.r}</p></details>)}</div>
+    </section>
+
+    <section class="fila" id="donde">
+      <header><span>08</span><h2>{lugar.titulo}</h2>
+        <dl>
+          <dt>Dirección</dt><dd>{lugar.direccion}</dd>
+          <dt>Teléfono</dt><dd><a href={lugar.tel}>{lugar.telefono}</a></dd>
+          <dt>Horarios</dt><dd>{lugar.horario}</dd>
+        </dl>
+      </header>
+      <iframe src={lugar.mapa} title={lugar.mapaTitulo} loading="lazy" allowfullscreen></iframe>
+    </section>
+
+    <section class="texto"><h2>{seo.titulo}</h2>{seo.parrafos.map(p => <p>{p}</p>)}</section>
+
+    <section class="fin">
+      <h2>{cierre.titulo}</h2>
+      <p>{cierre.texto}</p>
+      <a href="#reservar" class="btn btn--oro btn--g">{cierre.boton}</a>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <p class="pie__m">{marca.nombre}</p>
+    <p><a href={lugar.tel}>{lugar.telefonoCorto}</a><a href={lugar.whatsapp} target="_blank" rel="noopener">WhatsApp</a><a href={`mailto:${lugar.email}`}>Email</a></p>
+    <p>{legales.map(l => <a href={l.href}>{l.texto}</a>)}</p>
+    <p class="pie__c">{copy}</p>
+  </footer>
+</div>
+</Diseno>
+
+<style>
+  :global(body) { background: #0F1412; }
+  .d3 {
+    --fondo: #0F1412; --sup: #171E1B; --sup-2: #1F2824; --marfil: #F1EBDF; --humo: #A7ADA5; --oro: #D8B56B; --oro-2: #E9CC8D; --linea: #2B3631;
+    --d-surface: var(--sup); --d-line: var(--linea); --d-radius: 14px; --d-radius-sm: 10px; --d-pill: 999px; --d-shadow: 0 20px 60px rgba(0, 0, 0, .35);
+    --d-font: 'Outfit Variable', system-ui, sans-serif; --d-display: 'Cormorant Variable', Georgia, serif;
+    --d-ink: var(--marfil); --d-muted: var(--humo); --d-accent: var(--oro); --d-accent-2: var(--oro-2); --d-on-accent: #17130A;
+    --d-kicker: var(--oro); --d-soft: var(--sup-2); --d-link: var(--oro);
+    font: 300 17px/1.7 var(--d-font); color: var(--marfil); background:
+      radial-gradient(900px 520px at 50% -120px, rgba(216, 181, 107, .13), transparent 70%), var(--fondo);
+  }
+  .d3 :is(h1, h2, h3) { font-family: var(--d-display); font-weight: 500; line-height: 1.05; letter-spacing: -.01em; }
+  .d3 em { font-style: italic; }
+  main, .cab, .pie { max-width: 1240px; margin: 0 auto; padding-inline: clamp(20px, 4vw, 56px); }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; padding: 13px 26px; border-radius: 999px; font: 500 15px/1 var(--d-font); letter-spacing: .02em; text-decoration: none; border: 1px solid var(--oro); transition: background .2s, color .2s, transform .2s; white-space: nowrap; }
+  .btn--oro { background: var(--oro); color: #17130A; }
+  .btn--oro:hover { background: var(--oro-2); transform: translateY(-1px); }
+  .btn--linea { color: var(--oro); background: transparent; }
+  .btn--linea:hover { background: var(--oro); color: #17130A; }
+  .btn--g { padding: 18px 36px; font-size: 16px; }
+  .enlace { color: var(--oro); text-underline-offset: 5px; font-weight: 500; }
+
+  .cab { display: flex; align-items: center; gap: 28px; padding-block: 26px; }
+  .cab__m { font: 500 27px/1 var(--d-display); text-decoration: none; margin-right: auto; letter-spacing: .01em; }
+  .cab nav { display: flex; gap: 28px; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; }
+  .cab nav a { text-decoration: none; color: var(--humo); }
+  .cab nav a:hover { color: var(--oro); }
+
+  .hero { text-align: center; padding-block: clamp(28px, 4vw, 52px) clamp(48px, 6vw, 84px); }
+  .hero > * { animation: aparece .9s both; }
+  .hero > :nth-child(2) { animation-delay: .1s; } .hero > :nth-child(3) { animation-delay: .18s; } .hero > :nth-child(4) { animation-delay: .26s; } .hero > :nth-child(5) { animation-delay: .34s; } .hero > :nth-child(6) { animation-delay: .42s; }
+  @keyframes aparece { from { opacity: 0; transform: translateY(16px); } }
+  .hero__retrato { width: 124px; height: 124px; margin: 0 auto 24px; border-radius: 50%; padding: 4px; background: conic-gradient(from 210deg, var(--oro), #7C6534, var(--oro-2), var(--oro)); }
+  .hero__retrato img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: center 12%; border: 3px solid var(--fondo); background: #fff; }
+  .hero__ante { font-size: 12.5px; letter-spacing: .24em; text-transform: uppercase; color: var(--oro); }
+  h1 { font-size: clamp(46px, 7.6vw, 104px); font-weight: 400 !important; margin: 18px auto 0; max-width: 19ch; text-wrap: balance; }
+  h1 em { color: var(--oro); }
+  .hero__p { max-width: 58ch; margin: 26px auto 0; color: var(--humo); font-size: clamp(16.5px, 1.4vw, 19px); }
+  .hero__cta { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 34px; }
+  .hero__datos { display: flex; justify-content: center; flex-wrap: wrap; margin-top: clamp(40px, 5vw, 64px); border-block: 1px solid var(--linea); }
+  .hero__datos li { padding: 22px clamp(20px, 5vw, 64px); display: grid; gap: 2px; }
+  .hero__datos li + li { border-left: 1px solid var(--linea); }
+  .hero__datos b { font: 500 clamp(34px, 4vw, 50px)/1 var(--d-display); color: var(--oro-2); }
+  .hero__datos span { font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--humo); }
+  .d3 i { font-style: normal; color: var(--oro); letter-spacing: .1em; }
+
+  .lema { text-align: center; font: italic 400 clamp(22px, 2.6vw, 32px)/1.3 var(--d-display); color: var(--marfil); max-width: 30ch; margin: 0 auto; padding: 0 20px clamp(48px, 7vw, 96px); }
+
+  .fila { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: clamp(28px, 6vw, 96px); padding-block: clamp(52px, 7vw, 100px); border-top: 1px solid var(--linea); align-items: start; }
+  .fila > header { position: sticky; top: 40px; }
+  .fila > header > span, .reserva__t span { font: 400 15px/1 var(--d-font); letter-spacing: .2em; color: var(--oro); display: block; margin-bottom: 20px; }
+  .fila h2, .reserva h2 { font-size: clamp(36px, 4.6vw, 62px); }
+  .fila > header > p, .reserva__t p { color: var(--humo); margin-top: 16px; max-width: 36ch; }
+  .tics { margin-top: 26px; display: grid; gap: 10px; }
+  .tics li { display: flex; gap: 12px; align-items: center; font-size: 15.5px; }
+  .tics li::before { content: ''; width: 22px; height: 1px; background: var(--oro); }
+
+  .pasos li { display: grid; grid-template-columns: 70px 1fr; gap: 10px; padding: 30px 0; border-bottom: 1px solid var(--linea); }
+  .pasos li:first-child { padding-top: 0; }
+  .pasos span { font: 400 44px/1 var(--d-display); color: var(--oro); }
+  .pasos h3, .valores h3 { font-size: 30px; margin-bottom: 8px; }
+  .pasos p, .valores p, .temas p, .sobre p { color: var(--humo); }
+
+  .tarifas > li { display: grid; grid-template-columns: 1fr auto; gap: 24px; padding: 30px; border: 1px solid var(--linea); border-radius: 18px; background: var(--sup); }
+  .tarifas > li + li { margin-top: 18px; }
+  .tarifas > li.es-top { border-color: var(--oro); background: linear-gradient(140deg, rgba(216, 181, 107, .12), var(--sup) 55%); }
+  .tarifas h3 { font-size: 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .tarifas h3 em { font: 500 12px/1 var(--d-font); font-style: normal; letter-spacing: .12em; text-transform: uppercase; background: var(--oro); color: #17130A; padding: 6px 10px; border-radius: 999px; }
+  .tarifas__c > p { color: var(--humo); margin: 4px 0 16px; }
+  .tarifas__c ul { display: grid; gap: 6px; font-size: 15.5px; }
+  .tarifas__c ul li { padding-left: 20px; position: relative; }
+  .tarifas__c ul li::before { content: ''; position: absolute; left: 0; top: .78em; width: 9px; height: 1px; background: var(--oro); }
+  .tarifas__p { text-align: right; display: grid; align-content: start; justify-items: end; gap: 4px; }
+  .tarifas__p b { font: 500 62px/.9 var(--d-display); color: var(--oro-2); }
+  .tarifas__p s { color: var(--humo); font-size: 17px; }
+  .tarifas__p .btn { margin-top: 14px; }
+  .parejas { margin-top: 26px; padding: 26px 30px; border-left: 2px solid var(--oro); background: var(--sup); border-radius: 0 18px 18px 0; display: grid; gap: 6px; }
+  .parejas h3 { font-size: 27px; }
+  .parejas__p { color: var(--humo); font-size: 15px; }
+
+  .reserva { padding-block: clamp(52px, 7vw, 100px); border-top: 1px solid var(--linea); }
+  .reserva__t { text-align: center; margin-bottom: 40px; }
+  .reserva__t p { margin-inline: auto; }
+
+  .cita { text-align: center; padding: clamp(56px, 8vw, 120px) 20px; border-top: 1px solid var(--linea); }
+  .cita > p { font: italic 400 clamp(30px, 4.6vw, 60px)/1.15 var(--d-display); max-width: 20ch; margin: 18px auto 24px; }
+  .cita footer { color: var(--humo); font-size: 15.5px; }
+  .cita a { color: var(--oro); }
+
+  .valores { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--linea); border: 1px solid var(--linea); border-radius: 18px; overflow: hidden; }
+  .valores li { background: var(--fondo); padding: 30px 28px; }
+  .valores h3 { font-size: 27px; }
+
+  .sobre { display: grid; grid-template-columns: 180px 1fr; gap: 32px; align-items: start; }
+  .sobre img { width: 180px; height: 220px; object-fit: cover; object-position: center 10%; border-radius: 90px; border: 1px solid var(--oro); padding: 5px; background: var(--fondo); }
+  .sobre h3 { font-size: 36px; }
+  .sobre__rol { color: var(--oro) !important; font-size: 12.5px; letter-spacing: .18em; text-transform: uppercase; margin: 8px 0 18px; }
+  .sobre p + p { margin-top: 14px; }
+
+  .temas { display: grid; grid-template-columns: 1fr 1fr; gap: 0 36px; }
+  .temas li { padding: 22px 0; border-bottom: 1px solid var(--linea); }
+  .temas span { font: 400 13px/1 var(--d-font); letter-spacing: .18em; color: var(--oro); }
+  .temas h3 { font-size: 24px; margin: 8px 0 6px; }
+  .temas p { font-size: 15px; }
+
+  .faq details { border-bottom: 1px solid var(--linea); }
+  .faq summary { display: flex; justify-content: space-between; gap: 20px; align-items: center; padding: 26px 0; font: 500 clamp(23px, 2.4vw, 30px)/1.2 var(--d-display); }
+  .faq details:first-child summary { padding-top: 0; }
+  .faq summary i { font: 300 30px/1 var(--d-font); transition: transform .25s; flex: none; }
+  .faq details[open] summary i { transform: rotate(45deg); }
+  .faq details p { color: var(--humo); padding-bottom: 26px; max-width: 60ch; }
+
+  #donde dl { margin-top: 28px; display: grid; gap: 4px; }
+  #donde dt { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--oro); margin-top: 14px; }
+  #donde dd { margin: 0; }
+  #donde iframe { width: 100%; height: 420px; border: 1px solid var(--linea); border-radius: 18px; filter: grayscale(1) invert(.92) contrast(.9); }
+
+  .texto { border-top: 1px solid var(--linea); padding-block: clamp(44px, 6vw, 72px); max-width: 780px; margin: 0 auto; text-align: center; }
+  .texto h2 { font-size: clamp(26px, 3vw, 36px); margin-bottom: 20px; }
+  .texto p { color: var(--humo); font-size: 15px; }
+  .texto p + p { margin-top: 12px; }
+
+  .fin { text-align: center; padding: clamp(64px, 9vw, 130px) 24px; border-radius: 28px; border: 1px solid var(--oro); background: radial-gradient(700px 320px at 50% 0, rgba(216, 181, 107, .2), transparent 70%), var(--sup); }
+  .fin h2 { font-size: clamp(44px, 7vw, 96px); font-style: italic; font-weight: 400; }
+  .fin p { color: var(--humo); max-width: 46ch; margin: 18px auto 34px; }
+
+  .pie { text-align: center; padding-block: 48px 100px; display: grid; gap: 12px; font-size: 14.5px; color: var(--humo); }
+  .pie__m { font: 500 28px/1 var(--d-display); color: var(--marfil); }
+  .pie a { margin: 0 10px; }
+  .pie__c { font-size: 13px; opacity: .7; }
+
+  @media (max-width: 900px) {
+    .d3 { font-size: 16px; }
+    .cab nav { display: none; }
+    .fila { grid-template-columns: 1fr; }
+    .fila > header { position: static; }
+    .tarifas > li { grid-template-columns: 1fr; }
+    .tarifas__p { text-align: left; justify-items: start; grid-auto-flow: column; align-items: baseline; justify-content: start; gap: 12px; }
+    .tarifas__p .btn { margin: 0 0 0 8px; }
+    .tarifas__p b { font-size: 48px; }
+    .valores, .temas, .sobre { grid-template-columns: 1fr; }
+    .hero__datos li { padding-inline: 16px; }
+    .hero__datos li + li { border-left: 0; }
+  }
+</style>

@@ -1,0 +1,321 @@
+---
+// Propuesta 5 · Directa: blanco, negro y el amarillo de la marca. Rejilla a la
+// vista, letras grandes y datos en tablas. Menú lateral fijo con el índice y el
+// botón de cita siempre a mano. La más rotunda y la más rápida de leer.
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import Diseno from '../layouts/Diseno.astro';
+import Reserva from '../components/diseno/Reserva.astro';
+import { marca, hero, proceso, prueba, precios, valores, sobreMi, material, faq, resenas, lugar, seo, cierre, reserva, legales, copy } from '../data/landing';
+const dos = (n: number) => String(n).padStart(2, '0');
+const indice = [
+  ['proceso', 'Proceso'], ['precios', 'Precios'], ['reservar', 'Reservar'], ['por-que', 'Por qué'],
+  ['sobre-mi', 'Sobre mí'], ['material', 'Material'], ['faq', 'Preguntas'], ['donde', 'Dónde'],
+];
+---
+<Diseno n={5} nombre="Directa">
+<div class="d5">
+  <aside class="lado">
+    <a href="#top" class="lado__m">{marca.nombre}<small>{marca.titulo}<br />Col. {marca.colegiada}</small></a>
+    <nav aria-label="Índice">
+      <ol>{indice.map(([id, t], i) => <li><a href={`#${id}`}><span>{dos(i + 1)}</span>{t}</a></li>)}</ol>
+    </nav>
+    <div class="lado__pie">
+      <p><b>{hero.google.nota}</b> ★★★★★<br />{hero.google.texto}</p>
+      <a href="#reservar" class="btn">Pedir cita →</a>
+      <a href={lugar.tel} class="lado__tel">{lugar.telefonoCorto}</a>
+    </div>
+  </aside>
+
+  <main id="top">
+    <section class="hero">
+      <p class="mono hero__ante">{hero.confianza.join(' / ')}</p>
+      <h1>Nutricionista en <mark>Boadilla del Monte</mark></h1>
+      <div class="hero__abajo">
+        <figure><img src={marca.foto} alt={`${marca.nombreCompleto}, nutricionista colegiada en Boadilla del Monte`} width="200" height="200" /><figcaption class="mono">{marca.nombreCompleto}</figcaption></figure>
+        <div>
+          <p class="hero__p">{hero.texto}</p>
+          <div class="hero__cta">
+            <a href="#reservar" class="btn btn--g">Reservar primera consulta →</a>
+            <a href="#precios" class="btn btn--linea btn--g">Ver precios</a>
+          </div>
+        </div>
+      </div>
+      <ul class="hero__tira">{hero.beneficios.map((b, i) => <li><span class="mono">{dos(i + 1)}</span>{b}</li>)}</ul>
+    </section>
+
+    <p class="lema">{hero.lema}</p>
+
+    <section class="sec" id="proceso">
+      <header><span class="mono">01</span><h2>¿Cómo es el proceso?</h2></header>
+      <ol class="pasos">
+        {proceso.map((p, i) => <li><b>{i + 1}</b><h3>{p.titulo}</h3><p>{p.texto}</p></li>)}
+      </ol>
+      <p class="aviso"><span>★★★★★</span>{prueba}</p>
+    </section>
+
+    <section class="sec" id="precios">
+      <header><span class="mono">02</span><h2>Precios</h2><p>{precios.sub}</p></header>
+      <div class="tabla">
+        {precios.planes.map(pl => (
+          <article class:list={{ 'es-top': pl.destacado }}>
+            <p class="mono tabla__k">{pl.texto}{pl.destacado && <em>Ahorras {pl.ahorro}</em>}</p>
+            <h3>{pl.titulo}</h3>
+            <p class="tabla__p">{pl.precio}{pl.antes && <s>{pl.antes}</s>}</p>
+            <ul>{pl.incluye.map(x => <li>{x}</li>)}</ul>
+            <a href="#reservar" class:list={['btn', { 'btn--negro': !pl.destacado }]}>Pedir cita →</a>
+          </article>
+        ))}
+      </div>
+      <aside class="parejas">
+        <h3>{precios.parejas.titulo}</h3>
+        <p>{precios.parejas.texto}</p>
+        <ul class="mono">{precios.parejas.precios.split(' · ').map(x => <li>{x}</li>)}</ul>
+        <a href="#reservar" class="btn btn--linea" data-rv-ir="pareja">{precios.parejas.boton} →</a>
+      </aside>
+    </section>
+
+    <section class="sec" id="reservar">
+      <header><span class="mono">03</span><h2>{reserva.titulo}</h2><p>{reserva.sub}</p></header>
+      <Reserva />
+    </section>
+
+    <section class="sec" id="por-que">
+      <header><span class="mono">04</span><h2>¿Por qué elegir mi consulta?</h2></header>
+      <ul class="rejilla">{valores.map((v, i) => <li><span class="mono">{dos(i + 1)}</span><h3>{v.titulo}</h3><p>{v.texto}</p></li>)}</ul>
+    </section>
+
+    <section class="sec" id="sobre-mi">
+      <header><span class="mono">05</span><h2>{sobreMi.titulo}</h2></header>
+      <div class="sobre">
+        <img src={marca.foto} alt={marca.nombreCompleto} width="200" height="200" loading="lazy" />
+        <div>
+          <h3>{marca.nombreCompleto}</h3>
+          <p class="mono">{sobreMi.rol}</p>
+          {sobreMi.parrafos.map(p => <p>{p}</p>)}
+        </div>
+        <dl class="mono">
+          <div><dt>Grado</dt><dd>Universidad CEU San Pablo</dd></div>
+          <div><dt>Máster</dt><dd>UDIMA</dd></div>
+          <div><dt>Pacientes</dt><dd>+700</dd></div>
+          <div><dt>Modalidad</dt><dd>Presencial + Online</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="sec" id="material">
+      <header><span class="mono">06</span><h2>{material.titulo}</h2><p>{material.sub}</p></header>
+      <ol class="lista">{material.temas.map((t, i) => <li><span class="mono">{dos(i + 1)}</span><h3>{t.titulo}</h3><p>{t.texto}</p></li>)}</ol>
+    </section>
+
+    <section class="sec" id="faq">
+      <header><span class="mono">07</span><h2>{faq.titulo}</h2><p>{faq.sub}</p></header>
+      <div class="faq">{faq.items.map(f => <details><summary>{f.p}<i aria-hidden="true">↓</i></summary><p>{f.r}</p></details>)}</div>
+      <p class="aviso"><span>{hero.google.nota} ★★★★★</span>{resenas.texto}&nbsp;<a href={resenas.enlace} target="_blank" rel="noopener">{resenas.enlaceTexto}</a>.</p>
+    </section>
+
+    <section class="sec" id="donde">
+      <header><span class="mono">08</span><h2>{lugar.titulo}</h2></header>
+      <div class="donde">
+        <dl>
+          <div><dt class="mono">Dirección</dt><dd>{lugar.direccion}</dd></div>
+          <div><dt class="mono">Teléfono</dt><dd><a href={lugar.tel}>{lugar.telefono}</a></dd></div>
+          <div><dt class="mono">Horarios</dt><dd>{lugar.horario}</dd></div>
+          <a href={lugar.tel} class="btn btn--negro">Llamar al {lugar.telefonoCorto} →</a>
+        </dl>
+        <iframe src={lugar.mapa} title={lugar.mapaTitulo} loading="lazy" allowfullscreen></iframe>
+      </div>
+    </section>
+
+    <section class="sec texto"><h2>{seo.titulo}</h2><div>{seo.parrafos.map(p => <p>{p}</p>)}</div></section>
+
+    <section class="fin">
+      <h2>{cierre.titulo}</h2>
+      <p>{cierre.texto}</p>
+      <a href="#reservar" class="btn btn--negro btn--g">{cierre.boton} →</a>
+    </section>
+
+    <footer class="pie mono">
+      <p>{copy}</p>
+      <p><a href={lugar.whatsapp} target="_blank" rel="noopener">WhatsApp</a><a href={`mailto:${lugar.email}`}>Email</a>{legales.map(l => <a href={l.href}>{l.texto}</a>)}</p>
+    </footer>
+  </main>
+</div>
+</Diseno>
+
+<style>
+  :global(body) { background: #fff; }
+  .d5 {
+    --negro: #111; --gris: #5A5A5A; --amarillo: #F5B800; --amarillo-2: #DFA600; --papel: #F4F3EF; --regla: 2px solid #111;
+    --d-surface: #fff; --d-line: #111; --d-radius: 0px; --d-radius-sm: 0px; --d-pill: 0px; --d-shadow: 6px 6px 0 #111;
+    --d-font: 'Archivo Variable', system-ui, sans-serif; --d-display: 'Archivo Variable', system-ui, sans-serif;
+    --d-ink: var(--negro); --d-muted: var(--gris); --d-accent: var(--amarillo); --d-accent-2: var(--amarillo-2); --d-on-accent: #111;
+    --d-kicker: #111; --d-soft: var(--papel); --d-link: #111;
+    font: 400 17px/1.55 var(--d-font); color: var(--negro);
+    display: grid; grid-template-columns: 264px minmax(0, 1fr);
+  }
+  .d5 :is(h1, h2, h3) { font-weight: 800; font-stretch: 78%; letter-spacing: -.02em; line-height: .98; text-transform: uppercase; }
+  .mono { font: 500 12.5px/1.4 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .04em; text-transform: uppercase; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; padding: 14px 20px; background: var(--amarillo); color: #111; font: 800 15px/1 var(--d-font); font-stretch: 88%; text-transform: uppercase; letter-spacing: .02em; text-decoration: none; border: 2px solid #111; box-shadow: 4px 4px 0 #111; transition: transform .1s, box-shadow .1s; white-space: nowrap; }
+  .btn:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #111; }
+  .btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 #111; }
+  .btn--g { padding: 19px 26px; font-size: 17px; }
+  .btn--negro { background: #111; color: #fff; box-shadow: 4px 4px 0 var(--amarillo); }
+  .btn--negro:hover { box-shadow: 2px 2px 0 var(--amarillo); }
+  .btn--linea { background: #fff; }
+
+  .lado { position: sticky; top: 0; height: 100vh; border-right: var(--regla); display: flex; flex-direction: column; padding: 26px 22px; background: #fff; }
+  .lado__m { font: 800 30px/.92 var(--d-font); font-stretch: 75%; text-transform: uppercase; text-decoration: none; letter-spacing: -.02em; }
+  .lado__m small { display: block; font: 500 11.5px/1.5 'IBM Plex Mono', monospace; letter-spacing: .04em; margin-top: 12px; color: var(--gris); }
+  .lado nav { margin-top: 30px; border-top: var(--regla); }
+  .lado nav a { display: flex; gap: 14px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid #111; text-decoration: none; font-weight: 700; font-stretch: 88%; text-transform: uppercase; font-size: 14.5px; }
+  .lado nav a span { font: 500 11.5px/1 'IBM Plex Mono', monospace; color: var(--gris); }
+  .lado nav a:hover { background: var(--amarillo); padding-left: 8px; }
+  .lado__pie { margin-top: auto; display: grid; gap: 12px; }
+  .lado__pie p { font-size: 13.5px; line-height: 1.35; }
+  .lado__pie b { font-size: 22px; font-weight: 800; }
+  .lado__tel { font: 500 14px/1 'IBM Plex Mono', monospace; text-align: center; }
+
+  main { min-width: 0; }
+  .hero { padding: clamp(24px, 3.4vw, 48px) clamp(20px, 3.4vw, 48px) 0; }
+  .hero__ante { color: var(--gris); margin-bottom: 18px; }
+  h1 { font-size: clamp(50px, 8.2vw, 132px); font-stretch: 70% !important; font-weight: 900 !important; letter-spacing: -.035em !important; line-height: .88 !important; }
+  h1 mark { background: var(--amarillo); color: inherit; padding: 0 .08em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .hero__abajo { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: clamp(20px, 3vw, 44px); margin-top: clamp(24px, 3vw, 40px); align-items: end; }
+  .hero figure { border: var(--regla); background: var(--amarillo); box-shadow: 8px 8px 0 #111; }
+  .hero figure img { width: 100%; aspect-ratio: 1; object-fit: cover; mix-blend-mode: multiply; filter: grayscale(1) contrast(1.08); }
+  .hero figcaption { background: #111; color: #fff; padding: 7px 10px; font-size: 11px; }
+  .hero__p { font-size: clamp(17px, 1.5vw, 20px); max-width: 60ch; }
+  .hero__cta { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 24px; }
+  .hero__tira { display: grid; grid-template-columns: repeat(3, 1fr); margin: clamp(28px, 4vw, 48px) calc(-1 * clamp(20px, 3.4vw, 48px)) 0; border-top: var(--regla); }
+  .hero__tira li { padding: 18px clamp(20px, 3.4vw, 48px); font-weight: 800; font-stretch: 82%; text-transform: uppercase; font-size: clamp(16px, 1.7vw, 22px); display: flex; gap: 12px; align-items: baseline; }
+  .hero__tira li + li { border-left: var(--regla); }
+  .hero__tira span { color: var(--gris); }
+
+  .lema { background: #111; color: var(--amarillo); padding: 18px clamp(20px, 3.4vw, 48px); font-weight: 800; font-stretch: 82%; text-transform: uppercase; font-size: clamp(15px, 1.6vw, 21px); letter-spacing: .01em; }
+
+  .sec { padding: clamp(40px, 5.4vw, 84px) clamp(20px, 3.4vw, 48px); border-bottom: var(--regla); }
+  .sec > header { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 4px 0; margin-bottom: clamp(26px, 3.4vw, 44px); align-items: baseline; }
+  .sec > header > span { font-size: 14px; padding-top: 8px; }
+  .sec h2 { font-size: clamp(34px, 5vw, 72px); }
+  .sec > header > p { grid-column: 2; color: var(--gris); margin-top: 10px; max-width: 50ch; }
+
+  .pasos { display: grid; grid-template-columns: repeat(3, 1fr); border: var(--regla); }
+  .pasos li { padding: 24px; position: relative; }
+  .pasos li + li { border-left: var(--regla); }
+  .pasos b { font: 900 96px/.8 var(--d-font); font-stretch: 70%; display: block; color: var(--amarillo); -webkit-text-stroke: 2px #111; margin-bottom: 18px; }
+  .pasos h3 { font-size: 26px; margin-bottom: 10px; }
+  .pasos p, .rejilla p, .lista p { color: var(--gris); font-size: 16px; }
+  .aviso { margin-top: 22px; border: var(--regla); display: flex; align-items: stretch; font-weight: 600; flex-wrap: wrap; }
+  .aviso span { background: var(--amarillo); padding: 14px 18px; border-right: var(--regla); font-weight: 800; white-space: nowrap; }
+  .aviso { padding-right: 18px; align-items: center; gap: 0 18px; }
+  .aviso a { font-weight: 800; }
+
+  .tabla { display: grid; grid-template-columns: 1fr 1fr; border: var(--regla); }
+  .tabla article { padding: clamp(22px, 2.6vw, 36px); display: flex; flex-direction: column; }
+  .tabla article + article { border-left: var(--regla); }
+  .tabla .es-top { background: var(--amarillo); }
+  .tabla__k { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .tabla__k em { font-style: normal; background: #111; color: #fff; padding: 3px 8px; }
+  .tabla h3 { font-size: 30px; margin-top: 14px; }
+  .tabla__p { font: 900 clamp(72px, 9vw, 128px)/.86 var(--d-font); font-stretch: 68%; letter-spacing: -.04em; margin: 14px 0 20px; }
+  .tabla__p s { font-size: 26px; font-weight: 600; letter-spacing: 0; margin-left: 12px; }
+  .tabla ul { border-top: 2px solid #111; margin-bottom: 24px; flex: 1; }
+  .tabla li { padding: 10px 0; border-bottom: 1px solid #111; font-weight: 500; }
+  .tabla .btn { align-self: flex-start; }
+  .tabla .es-top .btn { background: #fff; }
+  .parejas { border: var(--regla); border-top: 0; padding: clamp(20px, 2.4vw, 30px); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 24px; align-items: center; background: var(--papel); }
+  .parejas h3 { font-size: 24px; }
+  .parejas p, .parejas ul { grid-column: 1; }
+  .parejas ul { display: flex; flex-wrap: wrap; gap: 6px 10px; }
+  .parejas ul li { background: #fff; border: 1px solid #111; padding: 4px 8px; }
+  .parejas .btn { grid-column: 2; grid-row: 1 / span 3; }
+
+  .rejilla { display: grid; grid-template-columns: repeat(4, 1fr); border: var(--regla); }
+  .rejilla li { padding: 22px; }
+  .rejilla li + li { border-left: var(--regla); }
+  .rejilla li:hover { background: var(--amarillo); }
+  .rejilla li:hover p { color: #111; }
+  .rejilla h3 { font-size: 22px; margin: 34px 0 10px; }
+
+  .sobre { display: grid; grid-template-columns: 200px minmax(0, 1fr) 250px; gap: clamp(20px, 3vw, 40px); align-items: start; }
+  .sobre img { width: 200px; height: 200px; object-fit: cover; border: var(--regla); filter: grayscale(1) contrast(1.05); }
+  .sobre h3 { font-size: 34px; }
+  .sobre div > .mono { margin: 8px 0 16px; color: var(--gris); }
+  .sobre div > p + p { margin-top: 12px; }
+  .sobre dl { border: var(--regla); margin: 0; }
+  .sobre dl div { padding: 12px 14px; }
+  .sobre dl div + div { border-top: 1px solid #111; }
+  .sobre dt { color: var(--gris); font-size: 11px; }
+  .sobre dd { margin: 2px 0 0; font-size: 13px; }
+
+  .lista { border-top: var(--regla); }
+  .lista li { display: grid; grid-template-columns: 60px minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px 20px; padding: 16px 0; border-bottom: 1px solid #111; align-items: baseline; }
+  .lista li:hover { background: var(--papel); }
+  .lista h3 { font-size: 21px; }
+
+  .faq { border-top: var(--regla); }
+  .faq details { border-bottom: var(--regla); }
+  .faq summary { display: flex; justify-content: space-between; gap: 20px; align-items: center; padding: 20px 0; font-weight: 800; font-stretch: 84%; text-transform: uppercase; font-size: clamp(19px, 2.1vw, 27px); line-height: 1.1; }
+  .faq summary i { font-style: normal; flex: none; width: 40px; height: 40px; border: 2px solid #111; display: grid; place-items: center; transition: transform .2s, background .2s; font-weight: 400; }
+  .faq details[open] summary i { transform: rotate(180deg); background: var(--amarillo); }
+  .faq details p { padding: 0 60px 24px 0; max-width: 70ch; color: var(--gris); }
+
+  .donde { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); border: var(--regla); }
+  .donde dl { margin: 0; padding: clamp(20px, 2.4vw, 30px); display: grid; gap: 18px; align-content: start; }
+  .donde dt { color: var(--gris); }
+  .donde dd { margin: 2px 0 0; font-weight: 600; font-size: 18px; }
+  .donde .btn { justify-self: start; }
+  .donde iframe { width: 100%; height: 100%; min-height: 360px; border: 0; border-left: var(--regla); filter: grayscale(1) contrast(1.1); }
+
+  .texto h2 { font-size: clamp(24px, 2.8vw, 34px); margin-bottom: 20px; }
+  .texto div { columns: 3; column-gap: 28px; font-size: 14.5px; color: var(--gris); column-rule: 1px solid #111; }
+  .texto p + p { margin-top: 12px; }
+
+  .fin { background: var(--amarillo); padding: clamp(48px, 7vw, 110px) clamp(20px, 3.4vw, 48px); border-bottom: var(--regla); }
+  .fin h2 { font-size: clamp(54px, 9.4vw, 150px); font-stretch: 68%; font-weight: 900; line-height: .86; }
+  .fin p { max-width: 46ch; margin: 22px 0 28px; font-size: 19px; font-weight: 500; }
+
+  .pie { padding: 22px clamp(20px, 3.4vw, 48px) 96px; display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; color: var(--gris); }
+  .pie a { margin-left: 16px; }
+
+  @media (max-width: 1080px) {
+    .sobre { grid-template-columns: 200px minmax(0, 1fr); }
+    .sobre dl { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); }
+    .sobre dl div + div { border-top: 0; border-left: 1px solid #111; }
+    .rejilla { grid-template-columns: 1fr 1fr; }
+    .rejilla li:nth-child(3) { border-left: 0; }
+    .rejilla li:nth-child(n+3) { border-top: var(--regla); }
+    .texto div { columns: 2; }
+  }
+  @media (max-width: 860px) {
+    .d5 { grid-template-columns: 1fr; font-size: 16px; }
+    .lado { position: sticky; top: 0; z-index: 40; height: auto; flex-direction: row; align-items: center; gap: 12px; padding: 12px 16px; border-right: 0; border-bottom: var(--regla); }
+    .lado__m { font-size: 20px; margin-right: auto; }
+    .lado__m small, .lado nav, .lado__pie p, .lado__tel { display: none; }
+    .lado__pie { margin: 0; }
+    .lado__pie .btn { padding: 11px 14px; font-size: 13.5px; }
+    .hero__abajo { grid-template-columns: 1fr; }
+    .hero figure { width: 150px; }
+    .hero__tira, .pasos, .tabla, .donde { grid-template-columns: 1fr; }
+    .hero__tira li + li, .pasos li + li, .tabla article + article { border-left: 0; border-top: var(--regla); }
+    .donde iframe { border-left: 0; border-top: var(--regla); }
+    .sec > header { grid-template-columns: 44px minmax(0, 1fr); }
+    .parejas { grid-template-columns: 1fr; }
+    .parejas .btn { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 8px; }
+    .sobre { grid-template-columns: 1fr; }
+    .sobre dl { grid-template-columns: 1fr 1fr; }
+    .sobre dl div:nth-child(3) { border-left: 0; }
+    .sobre dl div:nth-child(n+3) { border-top: 1px solid #111; }
+    .lista li { grid-template-columns: 40px minmax(0, 1fr); }
+    .lista p { grid-column: 2; }
+    .rejilla { grid-template-columns: 1fr; }
+    .rejilla li + li { border-left: 0; border-top: var(--regla); }
+    .rejilla h3 { margin-top: 14px; }
+    .texto div { columns: 1; }
+    .faq details p { padding-right: 0; }
+    .pasos b { font-size: 70px; }
+  }
+</style>

@@ -1,0 +1,364 @@
+---
+// Propuesta 2 · Clínica: blanco, azul marino y verde menta. Ordenada como la web
+// de una clínica moderna: tarjetas, cifras a la vista y la ficha de la cita
+// (precio, dirección y botón) en la primera pantalla.
+import '@fontsource-variable/plus-jakarta-sans';
+import Diseno from '../layouts/Diseno.astro';
+import Reserva from '../components/diseno/Reserva.astro';
+import { marca, hero, proceso, prueba, precios, valores, sobreMi, material, faq, resenas, lugar, seo, cierre, reserva, legales, copy } from '../data/landing';
+const cifras = [
+  { n: '+700', t: 'pacientes atendidos' },
+  { n: '24-72h', t: 'para recibir tu plan' },
+  { n: '21 días', t: 'entre revisiones' },
+  { n: '5,0 ★', t: 'en Google' },
+];
+const iconos = [
+  'M12 3l2.5 5.5L20 9.3l-4 4 1 5.7-5-2.8L7 19l1-5.7-4-4 5.5-.8z',
+  'M4 12a8 8 0 0116 0v5a2 2 0 01-2 2h-1v-6h3M4 12v5a2 2 0 002 2h1v-6H4',
+  'M9 3h6M10 3v6l-5 9a2 2 0 001.8 3h10.4a2 2 0 001.8-3l-5-9V3M7.5 15h9',
+  'M12 21s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 11c0 5.6-7 10-7 10z',
+];
+---
+<Diseno n={2} nombre="Clínica">
+<div class="d2">
+  <header class="cab">
+    <div class="ancho cab__in">
+      <a href="#top" class="marca"><span class="marca__m">MV</span><span><b>{marca.nombre}</b><small>{marca.titulo}</small></span></a>
+      <nav aria-label="Secciones"><a href="#proceso">Cómo funciona</a><a href="#precios">Precios</a><a href="#sobre-mi">Sobre mí</a><a href="#faq">Preguntas</a><a href="#donde">Dónde</a></nav>
+      <a href={lugar.tel} class="cab__tel">{lugar.telefonoCorto}</a>
+      <a href="#reservar" class="btn">Pedir cita</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="ancho hero__in">
+        <div class="hero__txt">
+          <ul class="chips">{hero.confianza.map(c => <li>{c}</li>)}</ul>
+          <h1>{hero.h1}</h1>
+          <p class="hero__p">{hero.texto}</p>
+          <ul class="checks">{hero.beneficios.map(b => <li>{b}</li>)}</ul>
+          <div class="hero__cta">
+            <a href="#reservar" class="btn btn--g">Reservar primera consulta</a>
+            <a href="#proceso" class="btn btn--sec btn--g">Ver cómo funciona</a>
+          </div>
+          <p class="lema">«{hero.lema}»</p>
+        </div>
+
+        <aside class="ficha" aria-label="Datos de la consulta">
+          <div class="ficha__cab">
+            <img src={marca.foto} alt={`${marca.nombreCompleto}, nutricionista colegiada`} width="200" height="200" />
+            <div><b>{marca.nombreCompleto}</b><span>{sobreMi.rol}</span><span class="ficha__g"><i>★★★★★</i> {hero.google.nota} {hero.google.texto}</span></div>
+          </div>
+          <dl>
+            <div><dt>Primera consulta</dt><dd><b>{precios.planes[0].precio}</b></dd></div>
+            <div><dt>Revisión</dt><dd>{precios.revision}</dd></div>
+            <div><dt>Dónde</dt><dd>{lugar.sitioCorto}</dd></div>
+            <div><dt>Horario</dt><dd>{lugar.horarioCorto}</dd></div>
+          </dl>
+          <a href="#reservar" class="btn btn--bloque">Ver horas libres</a>
+          <a href={lugar.tel} class="ficha__tel">o llama al {lugar.telefonoCorto}</a>
+        </aside>
+      </div>
+    </section>
+
+    <section class="cifras"><ul class="ancho">{cifras.map(c => <li><b>{c.n}</b><span>{c.t}</span></li>)}</ul></section>
+
+    <section class="sec" id="proceso">
+      <div class="ancho">
+        <div class="tit"><p class="kicker">Cómo funciona</p><h2>¿Cómo es el proceso?</h2></div>
+        <ol class="linea">
+          {proceso.map((p, i) => <li><span class="linea__n">{i + 1}</span><h3>{p.titulo}</h3><p>{p.texto}</p></li>)}
+        </ol>
+        <p class="banda"><i>★★★★★</i> {prueba}</p>
+      </div>
+    </section>
+
+    <section class="sec sec--gris" id="precios">
+      <div class="ancho">
+        <div class="tit"><p class="kicker">Tarifas</p><h2>Precios</h2><p>{precios.sub}</p></div>
+        <div class="planes">
+          {precios.planes.map(pl => (
+            <article class:list={['plan', { 'plan--top': pl.destacado }]}>
+              {pl.destacado && <span class="plan__tag">Ahorras {pl.ahorro}</span>}
+              <h3>{pl.titulo}</h3>
+              <p class="plan__txt">{pl.texto}</p>
+              <p class="plan__precio">{pl.precio}{pl.antes && <s>{pl.antes}</s>}</p>
+              <ul>{pl.incluye.map(x => <li>{x}</li>)}</ul>
+              <a href="#reservar" class:list={['btn', 'btn--bloque', { 'btn--sec': !pl.destacado }]}>Pedir cita</a>
+            </article>
+          ))}
+          <article class="plan plan--pareja">
+            <h3>{precios.parejas.titulo}</h3>
+            <p class="plan__txt">{precios.parejas.texto}</p>
+            <ul>{precios.parejas.precios.split(' · ').map(x => <li>{x}</li>)}</ul>
+            <a href="#reservar" class="btn btn--sec btn--bloque" data-rv-ir="pareja">{precios.parejas.boton}</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="reservar">
+      <div class="ancho">
+        <div class="tit"><p class="kicker">Cita online</p><h2>{reserva.titulo}</h2><p>{reserva.sub}</p></div>
+        <Reserva />
+      </div>
+    </section>
+
+    <section class="sec sec--gris">
+      <div class="ancho">
+        <div class="tit"><p class="kicker">Mi forma de trabajar</p><h2>¿Por qué elegir mi consulta?</h2><p>Profesionalidad, cercanía y resultados reales.</p></div>
+        <ul class="valores">
+          {valores.map((v, i) => <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d={iconos[i]} /></svg><h3>{v.titulo}</h3><p>{v.texto}</p></li>)}
+        </ul>
+      </div>
+    </section>
+
+    <section class="sec" id="sobre-mi">
+      <div class="ancho sobre">
+        <div class="sobre__foto"><img src={marca.foto} alt={marca.nombreCompleto} width="200" height="200" loading="lazy" /><span>Col. {marca.colegiada}</span></div>
+        <div>
+          <p class="kicker">{sobreMi.titulo}</p>
+          <h2>{marca.nombreCompleto}</h2>
+          <p class="sobre__sub">{sobreMi.sub}</p>
+          {sobreMi.parrafos.map(p => <p>{p}</p>)}
+          <ul class="chips chips--azul"><li>Universidad CEU San Pablo</li><li>Máster UDIMA</li><li>Pérdida de peso</li><li>Nutrición deportiva</li><li>Cambio de hábitos</li></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec sec--marino" id="material">
+      <div class="ancho">
+        <div class="tit"><p class="kicker">Incluido en tu plan</p><h2>{material.titulo}</h2><p>{material.sub}</p></div>
+        <ul class="temas">{material.temas.map((t, i) => <li><span>{i + 1}</span><h3>{t.titulo}</h3><p>{t.texto}</p></li>)}</ul>
+      </div>
+    </section>
+
+    <section class="sec" id="faq">
+      <div class="ancho faq">
+        <div class="tit tit--izq"><p class="kicker">Dudas</p><h2>{faq.titulo}</h2><p>{faq.sub}</p>
+          <div class="opinion"><b>{hero.google.nota}</b><i>★★★★★</i><p>{resenas.texto} <a href={resenas.enlace} target="_blank" rel="noopener">{resenas.enlaceTexto}</a>.</p></div>
+        </div>
+        <div class="faq__l">{faq.items.map(f => <details><summary>{f.p}<span aria-hidden="true"></span></summary><p>{f.r}</p></details>)}</div>
+      </div>
+    </section>
+
+    <section class="sec sec--gris" id="donde">
+      <div class="ancho donde">
+        <div class="donde__tarjeta">
+          <p class="kicker">Consulta presencial</p>
+          <h2>{lugar.titulo}</h2>
+          <dl>
+            <dt>Dirección</dt><dd>{lugar.direccion}</dd>
+            <dt>Teléfono</dt><dd><a href={lugar.tel}>{lugar.telefono}</a></dd>
+            <dt>Horarios</dt><dd>{lugar.horario}</dd>
+          </dl>
+          <a href={lugar.tel} class="btn btn--sec">Llamar al {lugar.telefonoCorto}</a>
+        </div>
+        <iframe src={lugar.mapa} title={lugar.mapaTitulo} loading="lazy" allowfullscreen></iframe>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="ancho texto"><h2>{seo.titulo}</h2>{seo.parrafos.map(p => <p>{p}</p>)}</div>
+    </section>
+
+    <section class="fin">
+      <div class="ancho fin__in">
+        <div><h2>{cierre.titulo}</h2><p>{cierre.texto}</p></div>
+        <a href="#reservar" class="btn btn--blanco btn--g">{cierre.boton}</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="ancho pie__in">
+      <p><b>{marca.nombre}</b> · {sobreMi.rol}</p>
+      <p><a href={lugar.tel}>{lugar.telefonoCorto}</a><a href={lugar.whatsapp} target="_blank" rel="noopener">WhatsApp</a><a href={`mailto:${lugar.email}`}>Email</a>{legales.map(l => <a href={l.href}>{l.texto}</a>)}</p>
+      <p class="pie__c">{copy}</p>
+    </div>
+  </footer>
+</div>
+</Diseno>
+
+<style>
+  :global(body) { background: #fff; }
+  .d2 {
+    --marino: #0B2545; --marino-2: #13315C; --menta: #0B9E86; --menta-2: #087F6C; --hielo: #F3F7FB; --hielo-2: #E3ECF5; --gris: #54657A; --linea: #DCE5EF;
+    --d-surface: #fff; --d-line: var(--linea); --d-radius: 18px; --d-radius-sm: 12px; --d-pill: 999px; --d-shadow: 0 14px 40px rgba(11, 37, 69, .08);
+    --d-font: 'Plus Jakarta Sans Variable', system-ui, sans-serif; --d-display: var(--d-font);
+    --d-ink: var(--marino); --d-muted: var(--gris); --d-accent: var(--menta); --d-accent-2: var(--menta-2); --d-on-accent: #fff;
+    --d-kicker: var(--menta-2); --d-soft: var(--hielo); --d-link: var(--menta-2);
+    font: 400 16.5px/1.6 var(--d-font); color: var(--marino);
+  }
+  .ancho { max-width: 1200px; margin: 0 auto; padding-inline: clamp(18px, 4vw, 40px); }
+  .d2 :is(h1, h2, h3) { font-weight: 700; letter-spacing: -.025em; line-height: 1.12; }
+  .d2 h2 { font-size: clamp(28px, 3.4vw, 42px); }
+  .kicker { font-size: 12.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--menta-2); margin-bottom: 10px; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; padding: 12px 22px; border-radius: 999px; background: var(--menta); color: #fff; font-weight: 700; font-size: 15px; text-decoration: none; border: 2px solid var(--menta); transition: transform .15s, background .15s, box-shadow .15s; white-space: nowrap; }
+  .btn:hover { background: var(--menta-2); border-color: var(--menta-2); transform: translateY(-1px); box-shadow: 0 8px 20px rgba(11, 158, 134, .28); }
+  .btn--g { padding: 16px 28px; font-size: 16px; }
+  .btn--sec { background: #fff; color: var(--marino); border-color: var(--linea); }
+  .btn--sec:hover { background: var(--hielo); border-color: var(--marino); box-shadow: none; }
+  .btn--blanco { background: #fff; color: var(--marino); border-color: #fff; }
+  .btn--blanco:hover { background: var(--hielo); border-color: var(--hielo); }
+  .btn--bloque { width: 100%; }
+
+  .cab { position: sticky; top: 0; z-index: 50; background: rgba(255, 255, 255, .92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--linea); }
+  .cab__in { display: flex; align-items: center; gap: 22px; height: 70px; }
+  .marca { display: flex; align-items: center; gap: 12px; text-decoration: none; margin-right: auto; }
+  .marca__m { width: 40px; height: 40px; border-radius: 12px; background: var(--marino); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 14px; letter-spacing: .02em; }
+  .marca b { display: block; font-size: 16px; line-height: 1.1; }
+  .marca small { font-size: 12px; color: var(--gris); }
+  .cab nav { display: flex; gap: 22px; font-size: 14.5px; font-weight: 600; }
+  .cab nav a { text-decoration: none; color: var(--gris); }
+  .cab nav a:hover { color: var(--marino); }
+  .cab__tel { font-weight: 700; text-decoration: none; font-size: 15px; }
+
+  .hero { background: linear-gradient(180deg, var(--hielo) 0%, #fff 100%); padding-block: clamp(36px, 6vw, 84px) clamp(28px, 4vw, 56px); position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; right: -180px; top: -220px; width: 620px; height: 620px; border-radius: 50%; background: radial-gradient(closest-side, rgba(11, 158, 134, .16), transparent); }
+  .hero__in { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, .75fr); gap: clamp(28px, 5vw, 72px); align-items: center; position: relative; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .chips li { font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: #fff; border: 1px solid var(--linea); }
+  .chips li::before { content: '✓'; color: var(--menta); margin-right: 6px; font-weight: 800; }
+  .chips--azul { margin: 22px 0 0; }
+  .chips--azul li { background: var(--hielo); border-color: transparent; }
+  .chips--azul li::before { content: none; }
+  h1 { font-size: clamp(36px, 5vw, 62px); font-weight: 800 !important; letter-spacing: -.035em !important; }
+  .hero__p { font-size: clamp(16.5px, 1.4vw, 19px); color: var(--gris); margin-top: 20px; max-width: 56ch; }
+  .checks { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 20px; font-weight: 600; }
+  .checks li { display: flex; align-items: center; gap: 8px; }
+  .checks li::before { content: ''; width: 20px; height: 20px; border-radius: 50%; background: var(--menta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/12px no-repeat; }
+  .hero__cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  .lema { margin-top: 26px; font-size: 14.5px; color: var(--gris); font-style: italic; }
+
+  .ficha { background: #fff; border: 1px solid var(--linea); border-radius: 24px; padding: 24px; box-shadow: 0 24px 60px rgba(11, 37, 69, .12); animation: entra .7s .1s both; }
+  @keyframes entra { from { opacity: 0; transform: translateY(20px); } }
+  .ficha__cab { display: flex; gap: 14px; align-items: center; padding-bottom: 18px; border-bottom: 1px solid var(--linea); }
+  .ficha__cab img { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; object-position: center 15%; border: 3px solid var(--hielo-2); flex: none; }
+  .ficha__cab b { display: block; font-size: 17px; line-height: 1.2; }
+  .ficha__cab span { display: block; font-size: 12.5px; color: var(--gris); }
+  .ficha__g { margin-top: 4px; font-weight: 600; color: var(--marino) !important; }
+  .ficha i, .banda i, .opinion i { color: #F2A900; font-style: normal; letter-spacing: .06em; }
+  .ficha dl { margin: 6px 0 18px; }
+  .ficha dl div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--linea); font-size: 14.5px; }
+  .ficha dt { color: var(--gris); flex: none; }
+  .ficha dd { margin: 0; text-align: right; font-weight: 600; }
+  .ficha dd b { font-size: 22px; color: var(--menta-2); }
+  .ficha__tel { display: block; text-align: center; margin-top: 12px; font-size: 14px; font-weight: 600; color: var(--gris); }
+
+  .cifras { background: var(--marino); color: #fff; }
+  .cifras ul { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .cifras li { padding: 26px 16px; text-align: center; }
+  .cifras li + li { border-left: 1px solid rgba(255, 255, 255, .14); }
+  .cifras b { display: block; font-size: clamp(24px, 3vw, 36px); font-weight: 800; letter-spacing: -.03em; }
+  .cifras span { font-size: 13.5px; opacity: .75; }
+
+  .sec { padding-block: clamp(56px, 7vw, 96px); }
+  .sec--gris { background: var(--hielo); }
+  .sec--marino { background: var(--marino); color: #fff; }
+  .sec--marino .kicker { color: #6FE0CB; }
+  .tit { text-align: center; max-width: 640px; margin: 0 auto 44px; }
+  .tit p:not(.kicker) { color: var(--gris); margin-top: 10px; }
+  .sec--marino .tit p:not(.kicker) { color: rgba(255, 255, 255, .7); }
+  .tit--izq { text-align: left; margin: 0; }
+
+  .linea { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; position: relative; }
+  .linea::before { content: ''; position: absolute; top: 23px; left: 8%; right: 8%; height: 2px; background: repeating-linear-gradient(90deg, var(--hielo-2) 0 8px, transparent 8px 16px); }
+  .linea li { position: relative; background: #fff; border: 1px solid var(--linea); border-radius: 18px; padding: 0 24px 26px; margin-top: 24px; }
+  .linea__n { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--menta); color: #fff; font-weight: 800; font-size: 18px; margin: -24px 0 16px; border: 4px solid #fff; box-shadow: 0 0 0 1px var(--linea); }
+  .linea h3 { font-size: 20px; margin-bottom: 8px; }
+  .linea p, .valores p { color: var(--gris); font-size: 15px; }
+  .banda { margin-top: 28px; text-align: center; background: var(--hielo); border-radius: 14px; padding: 16px 20px; font-weight: 600; }
+
+  .planes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; align-items: stretch; }
+  .plan { position: relative; background: #fff; border: 1px solid var(--linea); border-radius: 22px; padding: 30px 26px 26px; display: flex; flex-direction: column; }
+  .plan--top { border: 2px solid var(--menta); box-shadow: 0 20px 50px rgba(11, 158, 134, .16); }
+  .plan__tag { position: absolute; top: -13px; left: 26px; background: var(--menta); color: #fff; font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 999px; }
+  .plan h3 { font-size: 21px; }
+  .plan__txt { color: var(--gris); font-size: 14.5px; margin-top: 4px; }
+  .plan__precio { font-size: 46px; font-weight: 800; letter-spacing: -.04em; line-height: 1; margin: 20px 0; }
+  .plan__precio s { font-size: 18px; font-weight: 600; color: var(--gris); margin-left: 10px; letter-spacing: 0; }
+  .plan ul { display: grid; gap: 10px; margin-bottom: 26px; font-size: 15px; flex: 1; align-content: start; }
+  .plan li { padding-left: 26px; position: relative; }
+  .plan li::before { content: '✓'; position: absolute; left: 0; color: var(--menta); font-weight: 800; }
+  .plan--pareja { background: var(--marino); color: #fff; border-color: var(--marino); }
+  .plan--pareja .plan__txt { color: rgba(255, 255, 255, .72); margin-bottom: 20px; }
+  .plan--pareja li::before { color: #6FE0CB; }
+
+  .valores { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .valores li { background: #fff; border-radius: 18px; padding: 26px 22px; border: 1px solid var(--linea); }
+  .valores svg { width: 44px; height: 44px; padding: 10px; border-radius: 12px; background: var(--hielo); fill: none; stroke: var(--menta-2); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 16px; }
+  .valores h3 { font-size: 18px; margin-bottom: 8px; }
+
+  .sobre { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
+  .sobre__foto { position: relative; width: 240px; aspect-ratio: 1; border-radius: 28px; background: var(--hielo); display: grid; place-items: center; }
+  .sobre__foto img { width: 200px; height: 200px; border-radius: 22px; object-fit: cover; }
+  .sobre__foto span { position: absolute; right: -14px; bottom: 18px; background: var(--marino); color: #fff; font-size: 12.5px; font-weight: 700; padding: 8px 14px; border-radius: 999px; }
+  .sobre__sub { font-weight: 600; color: var(--menta-2); margin: 8px 0 16px; }
+  .sobre div > p:not(.kicker):not(.sobre__sub) { color: var(--gris); max-width: 64ch; }
+  .sobre div > p + p { margin-top: 12px; }
+
+  .temas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .temas li { background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); border-radius: 16px; padding: 22px 20px; }
+  .temas span { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: #6FE0CB; color: var(--marino); font-weight: 800; font-size: 14px; margin-bottom: 14px; }
+  .temas h3 { font-size: 16.5px; margin-bottom: 6px; }
+  .temas p { font-size: 14px; color: rgba(255, 255, 255, .7); }
+
+  .faq { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
+  .opinion { margin-top: 28px; background: var(--hielo); border-radius: 18px; padding: 20px 22px; display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; align-items: center; }
+  .opinion b { font-size: 40px; font-weight: 800; letter-spacing: -.04em; grid-row: span 2; }
+  .opinion p { font-size: 14px; color: var(--gris); margin: 0 !important; }
+  .opinion a { color: var(--menta-2); font-weight: 700; }
+  .faq__l { display: grid; gap: 12px; }
+  .faq details { border: 1px solid var(--linea); border-radius: 16px; background: #fff; transition: box-shadow .2s, border-color .2s; }
+  .faq details[open] { border-color: var(--menta); box-shadow: 0 10px 30px rgba(11, 37, 69, .07); }
+  .faq summary { display: flex; justify-content: space-between; gap: 16px; align-items: center; padding: 18px 22px; font-weight: 700; font-size: 16.5px; }
+  .faq summary span { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--hielo); position: relative; }
+  .faq summary span::before, .faq summary span::after { content: ''; position: absolute; left: 7px; right: 7px; top: 12px; height: 2px; background: var(--marino); transition: transform .2s; }
+  .faq summary span::after { transform: rotate(90deg); }
+  .faq details[open] summary span::after { transform: none; }
+  .faq details p { padding: 0 22px 20px; color: var(--gris); }
+
+  .donde { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 22px; align-items: stretch; }
+  .donde__tarjeta { background: #fff; border-radius: 22px; padding: clamp(24px, 3vw, 38px); border: 1px solid var(--linea); }
+  .donde dl { margin: 22px 0 24px; display: grid; gap: 4px; }
+  .donde dt { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gris); margin-top: 12px; }
+  .donde dd { margin: 0; font-weight: 600; }
+  .donde iframe { width: 100%; height: 100%; min-height: 340px; border: 0; border-radius: 22px; }
+
+  .texto { max-width: 820px; }
+  .texto h2 { font-size: clamp(22px, 2.4vw, 28px); margin-bottom: 18px; }
+  .texto p { color: var(--gris); font-size: 15px; }
+  .texto p + p { margin-top: 12px; }
+
+  .fin { padding: 0 0 clamp(48px, 6vw, 80px); }
+  .fin__in { max-width: 1120px; background: linear-gradient(120deg, var(--menta-2), var(--menta) 60%, #25B8A0); color: #fff; border-radius: 28px; padding: clamp(30px, 5vw, 60px); display: flex; align-items: center; justify-content: space-between; gap: 28px; flex-wrap: wrap; }
+  .fin h2 { font-size: clamp(28px, 3.6vw, 44px); }
+  .fin p { max-width: 50ch; margin-top: 8px; opacity: .92; }
+
+  .pie { background: var(--marino); color: rgba(255, 255, 255, .8); padding: 36px 0 96px; font-size: 14px; }
+  .pie__in { display: grid; gap: 12px; text-align: center; }
+  .pie b { color: #fff; }
+  .pie a { margin: 0 10px; }
+  .pie__c { font-size: 12.5px; opacity: .7; }
+
+  @media (max-width: 980px) {
+    .cab nav, .cab__tel { display: none; }
+    .hero__in, .sobre, .faq, .donde { grid-template-columns: 1fr; }
+    .planes { grid-template-columns: 1fr; }
+    .valores, .temas { grid-template-columns: 1fr 1fr; }
+    .linea { grid-template-columns: 1fr; }
+    .linea::before { display: none; }
+    .cifras ul { grid-template-columns: 1fr 1fr; padding: 0; }
+    .cifras li:nth-child(3) { border-left: 0; }
+    .cifras li:nth-child(n+3) { border-top: 1px solid rgba(255, 255, 255, .14); }
+    .sobre__foto { width: 220px; }
+  }
+  @media (max-width: 520px) {
+    .valores, .temas { grid-template-columns: 1fr; }
+    .hero__cta .btn { width: 100%; }
+    .marca small { display: none; }
+  }
+</style>

@@ -1,0 +1,323 @@
+---
+// Propuesta 1 · Editorial: papel crema, serif grande y verde botella. Como una
+// revista bien hecha: mucho aire, reglas finas y los precios como una carta.
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/fraunces/wght-italic.css';
+import '@fontsource-variable/instrument-sans';
+import Diseno from '../layouts/Diseno.astro';
+import Reserva from '../components/diseno/Reserva.astro';
+import { marca, hero, proceso, prueba, precios, valores, sobreMi, material, faq, resenas, lugar, seo, cierre, reserva, legales, copy } from '../data/landing';
+const romanos = ['I', 'II', 'III', 'IV'];
+---
+<Diseno n={1} nombre="Editorial">
+<div class="d1">
+  <p class="lema"><em>{hero.lema}</em></p>
+
+  <header class="cab">
+    <a href="#top" class="cab__marca">
+      <span class="cab__nombre">{marca.nombre}</span>
+      <span class="cab__rol">{marca.titulo} · Col. {marca.colegiada}</span>
+    </a>
+    <nav class="cab__nav" aria-label="Secciones">
+      <a href="#proceso">Proceso</a><a href="#precios">Precios</a><a href="#sobre-mi">Sobre mí</a><a href="#faq">Dudas</a>
+    </nav>
+    <a href="#reservar" class="boton">Pedir cita</a>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero__txt">
+        <p class="ante"><span class="estrellas" aria-hidden="true">★★★★★</span> <b>{hero.google.nota}</b> {hero.google.texto}</p>
+        <h1>Nutricionista en <em>Boadilla del Monte</em></h1>
+        <p class="hero__p">{hero.texto}</p>
+        <p class="hero__sigue">{hero.sigue}</p>
+        <div class="hero__cta">
+          <a href="#reservar" class="boton boton--g">Reservar mi primera consulta</a>
+          <a href={lugar.tel} class="enlace">o llama al {lugar.telefonoCorto}</a>
+        </div>
+      </div>
+      <figure class="hero__foto">
+        <div class="arco"><img src={marca.foto} alt={`${marca.nombreCompleto}, nutricionista colegiada en Boadilla del Monte`} width="200" height="200" /></div>
+        <figcaption>{marca.nombreCompleto}<br /><span>Col. {marca.colegiada}</span></figcaption>
+      </figure>
+    </section>
+
+    <ul class="tira">
+      {hero.beneficios.map((b, i) => <li><span>{romanos[i]}</span>{b}</li>)}
+    </ul>
+    <ul class="sellos">{hero.confianza.map(c => <li>{c}</li>)}</ul>
+
+    <section class="bloque" id="proceso">
+      <p class="etiqueta">El método</p>
+      <h2>¿Cómo es el proceso?</h2>
+      <ol class="pasos">
+        {proceso.map((p, i) => (
+          <li><span class="pasos__n">0{i + 1}</span><h3>{p.titulo}</h3><p>{p.texto}</p></li>
+        ))}
+      </ol>
+    </section>
+
+    <blockquote class="cita"><span class="estrellas" aria-hidden="true">★★★★★</span><p>{prueba}</p></blockquote>
+
+    <section class="bloque" id="precios">
+      <p class="etiqueta">La carta</p>
+      <h2>Precios</h2>
+      <p class="sub">{precios.sub}</p>
+      <div class="carta">
+        {precios.planes.map(pl => (
+          <article class:list={['carta__plan', { 'es-top': pl.destacado }]}>
+            {pl.destacado && <p class="carta__sello">Ahorras {pl.ahorro}</p>}
+            <header>
+              <h3>{pl.titulo}</h3><span class="puntos" aria-hidden="true"></span>
+              <p class="carta__precio">{pl.antes && <s>{pl.antes}</s>}{pl.precio}</p>
+            </header>
+            <p class="carta__txt">{pl.texto}</p>
+            <ul>{pl.incluye.map(x => <li>{x}</li>)}</ul>
+            <a href="#reservar" class="boton">Pedir cita</a>
+          </article>
+        ))}
+      </div>
+      <aside class="parejas">
+        <p><b>{precios.parejas.titulo}.</b> {precios.parejas.texto}</p>
+        <p class="parejas__p">{precios.parejas.precios}</p>
+        <a href="#reservar" class="enlace" data-rv-ir="pareja">{precios.parejas.boton} →</a>
+      </aside>
+    </section>
+
+    <section class="bloque" id="reservar">
+      <p class="etiqueta">Agenda</p>
+      <h2>{reserva.titulo}</h2>
+      <p class="sub">{reserva.sub}</p>
+      <Reserva />
+    </section>
+
+    <section class="bloque">
+      <p class="etiqueta">Por qué</p>
+      <h2>¿Por qué elegir mi consulta?</h2>
+      <ul class="valores">
+        {valores.map((v, i) => <li><span>{romanos[i]}</span><div><h3>{v.titulo}</h3><p>{v.texto}</p></div></li>)}
+      </ul>
+    </section>
+
+    <section class="bloque sobre" id="sobre-mi">
+      <figure><img src={marca.foto} alt={marca.nombreCompleto} width="200" height="200" loading="lazy" /></figure>
+      <div>
+        <p class="etiqueta">{sobreMi.titulo}</p>
+        <h2>{marca.nombreCompleto}</h2>
+        <p class="sobre__rol">{sobreMi.rol}</p>
+        {sobreMi.parrafos.map((p, i) => <p class:list={{ capital: i === 0 }}>{p}</p>)}
+      </div>
+    </section>
+
+    <section class="bloque" id="material">
+      <p class="etiqueta">Incluido</p>
+      <h2>{material.titulo}</h2>
+      <p class="sub">{material.sub}</p>
+      <ol class="indice">
+        {material.temas.map((t, i) => <li><span>{String(i + 1).padStart(2, '0')}</span><div><h3>{t.titulo}</h3><p>{t.texto}</p></div></li>)}
+      </ol>
+    </section>
+
+    <section class="bloque" id="faq">
+      <p class="etiqueta">Dudas</p>
+      <h2>{faq.titulo}</h2>
+      <div class="faq">
+        {faq.items.map(f => <details><summary>{f.p}<i aria-hidden="true"></i></summary><p>{f.r}</p></details>)}
+      </div>
+    </section>
+
+    <section class="bloque opiniones">
+      <p class="opiniones__nota">{hero.google.nota}</p>
+      <p class="estrellas" aria-hidden="true">★★★★★</p>
+      <h2>{resenas.titulo}</h2>
+      <p>{resenas.texto} <a href={resenas.enlace} target="_blank" rel="noopener">{resenas.enlaceTexto}</a>.</p>
+    </section>
+
+    <section class="bloque lugar">
+      <div>
+        <p class="etiqueta">La consulta</p>
+        <h2>{lugar.titulo}</h2>
+        <dl>
+          <dt>Dirección</dt><dd>{lugar.direccion}</dd>
+          <dt>Teléfono</dt><dd><a href={lugar.tel}>{lugar.telefono}</a></dd>
+          <dt>Horario</dt><dd>{lugar.horario}</dd>
+        </dl>
+        <a href={lugar.tel} class="boton">Llamar al {lugar.telefonoCorto}</a>
+      </div>
+      <iframe src={lugar.mapa} title={lugar.mapaTitulo} loading="lazy" allowfullscreen></iframe>
+    </section>
+
+    <section class="bloque texto">
+      <h2>{seo.titulo}</h2>
+      <div>{seo.parrafos.map(p => <p>{p}</p>)}</div>
+    </section>
+
+    <section class="fin">
+      <h2>{cierre.titulo}</h2>
+      <p>{cierre.texto}</p>
+      <a href="#reservar" class="boton boton--claro boton--g">{cierre.boton}</a>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <p class="pie__marca">{marca.nombre}</p>
+    <p><a href={lugar.tel}>{lugar.telefonoCorto}</a> · <a href={lugar.whatsapp} target="_blank" rel="noopener">WhatsApp</a> · <a href={`mailto:${lugar.email}`}>Email</a></p>
+    <p>{legales.map(l => <a href={l.href}>{l.texto}</a>)}</p>
+    <p class="pie__copy">{copy}</p>
+  </footer>
+</div>
+</Diseno>
+
+<style>
+  :global(body) { background: #F6F1E7; }
+  .d1 {
+    --papel: #F6F1E7; --papel-2: #EDE6D8; --tinta: #1D2A23; --gris: #5E655F; --verde: #24513C; --verde-2: #183A2A; --teja: #B85A36; --linea: #CFC6B3;
+    --d-surface: #FFFDF8; --d-line: var(--linea); --d-radius: 4px; --d-radius-sm: 3px; --d-pill: 3px; --d-shadow: none;
+    --d-font: 'Instrument Sans Variable', system-ui, sans-serif; --d-display: 'Fraunces Variable', Georgia, serif;
+    --d-ink: var(--tinta); --d-muted: var(--gris); --d-accent: var(--verde); --d-accent-2: var(--verde-2); --d-on-accent: #F6F1E7;
+    --d-kicker: var(--teja); --d-soft: var(--papel-2); --d-link: var(--verde);
+    font: 400 17px/1.65 var(--d-font); color: var(--tinta); background: var(--papel);
+  }
+  .d1 :is(h1, h2, h3) { font-family: var(--d-display); font-weight: 400; letter-spacing: -.015em; line-height: 1.08; }
+  .d1 em { font-style: italic; }
+  main, .cab, .pie { max-width: 1180px; margin: 0 auto; padding-inline: clamp(20px, 4vw, 48px); }
+
+  .lema { text-align: center; padding: 10px 20px; font: 400 15px/1.4 var(--d-display); color: var(--verde); border-bottom: 1px solid var(--linea); }
+  .cab { display: flex; align-items: center; gap: 28px; padding-block: 22px; border-bottom: 1px solid var(--tinta); }
+  .cab__marca { text-decoration: none; display: grid; margin-right: auto; }
+  .cab__nombre { font: 500 26px/1 var(--d-display); letter-spacing: -.02em; }
+  .cab__rol { font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--gris); margin-top: 6px; }
+  .cab__nav { display: flex; gap: 26px; font-size: 15px; }
+  .cab__nav a { text-decoration: none; border-bottom: 1px solid transparent; padding-bottom: 2px; }
+  .cab__nav a:hover { border-color: var(--tinta); }
+
+  .boton { display: inline-flex; align-items: center; justify-content: center; padding: 13px 24px; background: var(--verde); color: var(--papel); font: 600 15px/1 var(--d-font); text-decoration: none; border-radius: 3px; border: 1px solid var(--verde); transition: background .2s, transform .2s; }
+  .boton:hover { background: var(--verde-2); transform: translateY(-1px); }
+  .boton--g { padding: 17px 30px; font-size: 16px; }
+  .boton--claro { background: var(--papel); color: var(--verde-2); border-color: var(--papel); }
+  .boton--claro:hover { background: #fff; }
+  .enlace { font-weight: 600; color: var(--verde); text-underline-offset: 4px; }
+  .estrellas { color: var(--teja); letter-spacing: .12em; }
+  .etiqueta { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--teja); font-weight: 600; margin-bottom: 14px; }
+  .sub { color: var(--gris); margin-top: 12px; max-width: 46ch; }
+
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(28px, 6vw, 90px); align-items: end; padding-block: clamp(32px, 4.6vw, 60px) clamp(32px, 4.6vw, 60px); }
+  .ante { font-size: 14.5px; color: var(--gris); margin-bottom: 20px; }
+  .ante b { color: var(--tinta); }
+  h1 { font-size: clamp(44px, 7.2vw, 96px); font-weight: 300 !important; letter-spacing: -.035em !important; line-height: .96 !important; }
+  h1 em { color: var(--verde); font-weight: 300; }
+  .hero__p { font-size: clamp(17px, 1.5vw, 20px); max-width: 54ch; margin-top: 30px; }
+  .hero__sigue { font: italic 400 19px/1.4 var(--d-display); color: var(--verde); margin-top: 14px; }
+  .hero__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 26px; margin-top: 32px; }
+  .hero__foto { width: 200px; text-align: center; animation: sube .9s .15s both; }
+  .arco { width: 200px; height: 250px; border-radius: 100px 100px 4px 4px; overflow: hidden; background: #fff; border: 1px solid var(--linea); box-shadow: 10px 10px 0 var(--papel-2); }
+  .arco img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+  .hero__foto figcaption { font: 400 16px/1.3 var(--d-display); margin-top: 20px; }
+  .hero__foto figcaption span { font: 500 11px/1 var(--d-font); letter-spacing: .16em; text-transform: uppercase; color: var(--gris); }
+  .hero__txt > * { animation: sube .8s both; }
+  .hero__txt > :nth-child(2) { animation-delay: .08s; } .hero__txt > :nth-child(3) { animation-delay: .16s; } .hero__txt > :nth-child(4) { animation-delay: .22s; } .hero__txt > :nth-child(5) { animation-delay: .28s; }
+  @keyframes sube { from { opacity: 0; transform: translateY(18px); } }
+
+  .tira { display: grid; grid-template-columns: repeat(3, 1fr); border-block: 1px solid var(--tinta); }
+  .tira li { padding: 22px 24px; font: 400 clamp(19px, 2vw, 25px)/1.2 var(--d-display); display: flex; gap: 16px; align-items: baseline; }
+  .tira li + li { border-left: 1px solid var(--linea); }
+  .tira span { font: 600 12px/1 var(--d-font); color: var(--teja); letter-spacing: .1em; }
+  .sellos { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 34px; padding: 18px 0; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--gris); }
+  .sellos li::before { content: '✓ '; color: var(--verde); }
+
+  .bloque { padding-block: clamp(56px, 8vw, 112px); border-top: 1px solid var(--linea); }
+  .bloque h2 { font-size: clamp(34px, 4.6vw, 60px); }
+  .pasos { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(24px, 4vw, 56px); margin-top: 48px; }
+  .pasos li { border-top: 1px solid var(--tinta); padding-top: 20px; }
+  .pasos__n { font: 300 54px/1 var(--d-display); color: var(--verde); display: block; }
+  .pasos h3 { font-size: 25px; margin: 18px 0 10px; }
+  .pasos p, .valores p, .indice p { color: var(--gris); font-size: 16px; }
+
+  .cita { text-align: center; padding: clamp(48px, 7vw, 96px) 20px; background: var(--verde-2); color: var(--papel); margin-inline: calc(50% - 50vw); }
+  .cita p { font: italic 300 clamp(26px, 3.8vw, 46px)/1.2 var(--d-display); max-width: 22ch; margin: 16px auto 0; }
+  .cita .estrellas { color: #E2B07F; }
+
+  .carta { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 3vw, 40px); margin-top: 44px; }
+  .carta__plan { position: relative; background: var(--d-surface); border: 1px solid var(--linea); padding: clamp(24px, 3vw, 40px); }
+  .carta__plan.es-top { border-color: var(--tinta); box-shadow: 8px 8px 0 var(--papel-2); }
+  .carta__sello { position: absolute; top: -13px; right: 24px; background: var(--teja); color: #fff; font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; padding: 5px 12px; }
+  .carta header { display: flex; align-items: baseline; gap: 12px; }
+  .carta h3 { font-size: 28px; white-space: nowrap; }
+  .puntos { flex: 1; border-bottom: 2px dotted var(--linea); transform: translateY(-6px); }
+  .carta__precio { font: 400 40px/1 var(--d-display); color: var(--verde); white-space: nowrap; }
+  .carta__precio s { font-size: 18px; color: var(--gris); margin-right: 10px; }
+  .carta__txt { font: italic 400 17px/1.4 var(--d-display); color: var(--gris); margin: 8px 0 20px; }
+  .carta ul { display: grid; gap: 10px; margin-bottom: 28px; }
+  .carta li { padding-left: 22px; position: relative; font-size: 16px; }
+  .carta li::before { content: '—'; position: absolute; left: 0; color: var(--teja); }
+  .parejas { margin-top: 32px; padding: 24px 0 0; border-top: 1px solid var(--tinta); display: grid; gap: 6px; }
+  .parejas__p { color: var(--gris); font-size: 15px; }
+
+  #reservar .sub { margin-bottom: 36px; }
+
+  .valores { display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(28px, 5vw, 72px); margin-top: 40px; }
+  .valores li { display: flex; gap: 22px; padding: 26px 0; border-top: 1px solid var(--linea); }
+  .valores span { font: 400 22px/1.2 var(--d-display); color: var(--teja); min-width: 30px; }
+  .valores h3 { font-size: 24px; margin-bottom: 8px; }
+
+  .sobre { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: clamp(28px, 6vw, 80px); align-items: start; }
+  .sobre figure { border: 1px solid var(--linea); background: #fff; padding: 8px; box-shadow: 8px 8px 0 var(--papel-2); }
+  .sobre__rol { font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--gris); margin: 14px 0 22px; }
+  .sobre div > p + p { margin-top: 16px; }
+  .sobre div > p:not(.etiqueta):not(.sobre__rol) { max-width: 62ch; }
+  .capital::first-letter { font: 400 64px/.8 var(--d-display); float: left; padding: 8px 10px 0 0; color: var(--verde); }
+
+  .indice { columns: 2; column-gap: clamp(28px, 5vw, 72px); margin-top: 40px; }
+  .indice li { break-inside: avoid; display: flex; gap: 18px; padding: 18px 0; border-top: 1px solid var(--linea); }
+  .indice span { font: 600 12px/1.9 var(--d-font); color: var(--teja); letter-spacing: .08em; }
+  .indice h3 { font-size: 21px; margin-bottom: 4px; }
+
+  .faq { margin-top: 36px; border-bottom: 1px solid var(--tinta); }
+  .faq details { border-top: 1px solid var(--tinta); }
+  .faq summary { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 24px 0; font: 400 clamp(20px, 2.2vw, 27px)/1.25 var(--d-display); }
+  .faq i { flex: none; width: 16px; height: 16px; position: relative; }
+  .faq i::before, .faq i::after { content: ''; position: absolute; inset: 7px 0 auto; height: 2px; background: var(--verde); transition: transform .25s; }
+  .faq i::after { transform: rotate(90deg); }
+  .faq details[open] i::after { transform: rotate(0); }
+  .faq details p { padding: 0 0 26px; max-width: 68ch; color: var(--gris); }
+
+  .opiniones { text-align: center; }
+  .opiniones__nota { font: 300 clamp(80px, 12vw, 150px)/.9 var(--d-display); color: var(--verde); }
+  .opiniones .estrellas { font-size: 22px; margin: 10px 0 18px; }
+  .opiniones h2 { font-size: clamp(28px, 3.4vw, 42px); margin-bottom: 12px; }
+  .opiniones a { color: var(--verde); font-weight: 600; }
+
+  .lugar { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(28px, 5vw, 64px); align-items: stretch; }
+  .lugar dl { margin: 30px 0 28px; display: grid; grid-template-columns: auto 1fr; gap: 14px 22px; }
+  .lugar dt { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--gris); padding-top: 4px; }
+  .lugar dd { margin: 0; }
+  .lugar iframe { width: 100%; min-height: 340px; height: 100%; border: 1px solid var(--tinta); filter: saturate(.75); }
+
+  .texto h2 { font-size: clamp(26px, 3vw, 36px); margin-bottom: 24px; }
+  .texto div { columns: 2; column-gap: clamp(28px, 5vw, 64px); font-size: 15px; color: var(--gris); }
+  .texto p + p { margin-top: 14px; }
+
+  .fin { text-align: center; background: var(--verde-2); color: var(--papel); padding: clamp(64px, 9vw, 130px) 20px; margin-inline: calc(50% - 50vw); }
+  .fin h2 { font-size: clamp(42px, 7vw, 92px); font-weight: 300; font-style: italic; }
+  .fin p { max-width: 44ch; margin: 20px auto 34px; opacity: .85; }
+
+  .pie { text-align: center; padding-block: 44px 96px; display: grid; gap: 12px; font-size: 14.5px; color: var(--gris); }
+  .pie__marca { font: 400 26px/1 var(--d-display); color: var(--tinta); }
+  .pie a { margin: 0 8px; }
+  .pie__copy { font-size: 13px; }
+
+  @media (max-width: 900px) {
+    .d1 { font-size: 16px; }
+    .cab { flex-wrap: wrap; gap: 14px; }
+    .cab__nav { display: none; }
+    .hero { grid-template-columns: 1fr; align-items: start; }
+    .hero__foto { order: -1; width: 132px; }
+    .arco { width: 132px; height: 164px; }
+    .hero__foto figcaption { display: none; }
+    .tira, .pasos, .carta, .valores, .sobre, .lugar { grid-template-columns: 1fr; }
+    .tira li + li { border-left: 0; border-top: 1px solid var(--linea); }
+    .indice, .texto div { columns: 1; }
+    .sobre figure { width: 160px; }
+    .carta h3 { font-size: 23px; } .carta__precio { font-size: 32px; }
+  }
+</style>
