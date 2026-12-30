@@ -54,6 +54,20 @@ celdas.forEach((c) => {
 });
 document.querySelector('.d2 .semana__rej')?.addEventListener('pointerleave', () => leer(porDefecto));
 
+// ── Reseñas de Google: llegan después de cargar. Las cortas se marcan para ponerlas
+// en la letra de titulares, y se recalculan las alturas de lo que viene detrás.
+function marcarResenas(caja: ParentNode) {
+  caja.querySelectorAll<HTMLElement>('.rs__item').forEach((li) => {
+    const n = li.querySelector('.rs__texto')?.textContent?.trim().length ?? 0;
+    li.dataset.largo = n <= 115 ? 'corta' : 'larga';
+  });
+}
+marcarResenas(document); // por si ya estuvieran pintadas
+document.addEventListener('rs:lista', (e) => {
+  marcarResenas(e.target as HTMLElement);
+  ScrollTrigger.refresh();
+});
+
 // Posición de un elemento dentro de `raiz` sin contar transformaciones (para
 // que medir a mitad de animación dé siempre lo mismo).
 function caja(el: HTMLElement, raiz: HTMLElement) {

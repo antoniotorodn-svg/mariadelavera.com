@@ -23,6 +23,7 @@ const solida = () => {
   cab.classList.toggle('cab--inicio', scrollY < hero.offsetHeight * 0.5);
 };
 addEventListener('scroll', solida, { passive: true });
+ScrollTrigger.addEventListener('refresh', solida); // al volver a medir, ScrollTrigger mueve el scroll un instante
 solida();
 
 // «Pedir cita» lleva al calendario con el título a la vista; con el iris
@@ -134,6 +135,12 @@ conMovimiento(({ movil }) => {
     }),
   });
 
+  /* ── El vídeo de María se descubre de abajo arriba, como un telón ── */
+  gsap.fromTo(uno('.sobre__video .vm'), { clipPath: 'inset(100% 0% 0% 0%)' }, {
+    clipPath: 'inset(0% 0% 0% 0%)', ease: 'power2.out',
+    scrollTrigger: { trigger: uno('.sobre__video'), start: 'top 96%', end: 'top 46%', scrub: true },
+  });
+
   /* ── Material formativo: tira horizontal clavada (solo con ratón) ── */
   if (!movil) {
     const mat = uno('.mat');
@@ -171,6 +178,12 @@ conMovimiento(({ movil }) => {
   }
 
   return () => raiz.classList.remove('d3--vivo', 'd3--tactil', 'd3--raton');
+});
+
+// Las reseñas llegan después de cargar: al pintarse, todo lo de más abajo se vuelve a medir.
+document.addEventListener('rs:lista', () => {
+  lenis?.resize();
+  ScrollTrigger.refresh();
 });
 
 // El calendario avisa de su altura al cargar y las preguntas se despliegan: cuando

@@ -239,7 +239,8 @@ function trazos() {
     const f = $('.resenas__f', sec);
     if (!f) return;
     f.style.clipPath = 'inset(0 100% 0 0)';
-    inView(sec, () => { animate(f, { clipPath: ['inset(0 100% 0 0)', 'inset(0 0% 0 0)'] }, { duration: 1.1, ease: EASE }); }, { amount: 0.3 });
+    // Se observa el título, no la sección: las reseñas llegan después y la alargan.
+    inView($('h2', sec) || sec, () => { animate(f, { clipPath: ['inset(0 100% 0 0)', 'inset(0 0% 0 0)'] }, { duration: 1.1, ease: EASE }); }, { amount: 0.3 });
   });
 }
 
@@ -252,7 +253,12 @@ function tira() {
   const mide = () => { max = Math.max(0, fila.scrollWidth - caja.clientWidth); };
   mide();
   new ResizeObserver(mide).observe(caja);
-  scroll((p: number) => { fila.style.transform = `translate3d(${(-p * Math.min(max, innerHeight * 1.3)).toFixed(1)}px, 0, 0)`; }, { target: caja, offset: ['start end', 'start start'] });
+  // El avance se lee de la posición real en pantalla en cada paso: la página
+  // cambia de alto cuando llegan las reseñas y nada puede quedarse con medidas viejas.
+  scroll(() => {
+    const p = entre((innerHeight - caja.getBoundingClientRect().top) / innerHeight);
+    fila.style.transform = `translate3d(${(-p * Math.min(max, innerHeight * 1.3)).toFixed(1)}px, 0, 0)`;
+  });
 }
 
 /* ── La rejilla de platos que hace zoom ── */
@@ -345,7 +351,10 @@ function zoom() {
   };
 
   mide();
-  scroll((p: number) => pinta(p), { target: via, offset: ['start start', 'end end'] });
+  scroll(() => {
+    const r = via.getBoundingClientRect();
+    pinta(entre(-r.top / Math.max(1, r.height - pin.offsetHeight)));
+  });
 
   // Al cambiar de anchura (no con el vaivén de la barra del móvil) se vuelve a medir.
   let ancho = innerWidth; let alto = innerHeight; let espera = 0;

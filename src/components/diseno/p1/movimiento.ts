@@ -19,12 +19,36 @@ if (titular && 'IntersectionObserver' in window) {
   new IntersectionObserver(([e]) => raiz.classList.toggle('d1-pasado', !e.isIntersecting), { rootMargin: '-68px 0px 0px 0px' }).observe(titular);
 }
 
+// Las reseñas llegan después de cargar (las pinta su componente): al llegar, la
+// sección cambia de composición y hay que volver a medir. Va también sin movimiento.
+const cajaResenas = uno('[data-rs]');
+const hayResenas = () => !!cajaResenas?.dataset.rsN;
+const alLlegarResenas = (f: () => void) => { if (hayResenas()) f(); else document.addEventListener('rs:lista', f, { once: true }); };
+alLlegarResenas(() => {
+  uno('.voz')?.classList.add('con-resenas');
+  requestAnimationFrame(() => ScrollTrigger.refresh());
+});
+
 // SplitText necesita la tipografía ya cargada para partir bien las líneas.
 const fuentes = Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1400))]);
 
 fuentes.then(() => {
   conMovimiento(({ movil }) => {
     const limpiar: Array<() => void> = [];
+
+    // ── Si la página cambia de alto después de cargar (llegan las reseñas, se abre una
+    //    pregunta, crece el calendario), ScrollTrigger vuelve a medir: así nada que espere
+    //    a su disparador se queda sin entrar ──
+    const principal = uno('main');
+    if (principal && 'ResizeObserver' in window) {
+      let alto = principal.offsetHeight, espera = 0;
+      const vigia = new ResizeObserver(() => {
+        clearTimeout(espera);
+        espera = window.setTimeout(() => { const h = principal.offsetHeight; if (Math.abs(h - alto) > 2) { alto = h; ScrollTrigger.refresh(); } }, 220);
+      });
+      vigia.observe(principal);
+      limpiar.push(() => { vigia.disconnect(); clearTimeout(espera); });
+    }
 
     // ── Cabecera: se retira al bajar y vuelve al subir ──
     const cab = uno('[data-cab]');
@@ -96,6 +120,16 @@ fuentes.then(() => {
       const p = SplitText.create(frase, { type: 'words', aria: 'none' });
       gsap.fromTo(p.words, { opacity: 0.14 }, { opacity: 1, ease: 'none', stagger: 0.1, scrollTrigger: { trigger: frase, start: 'top 82%', end: 'bottom 52%', scrub: movil ? true : 0.4 } });
     }
+
+    // ── Las reseñas entran de una en una (cuando existan: no dependen del arranque) ──
+    alLlegarResenas(() => {
+      const cartas = todos('.voz .rs__item');
+      if (cartas.length) gsap.from(cartas, { opacity: 0, y: 22, duration: 0.9, ease: 'power3.out', stagger: 0.07, scrollTrigger: { trigger: '.voz .rs', start: 'top 86%' } });
+    });
+
+    // ── El vídeo de María se descubre con una cortina, de arriba abajo ──
+    const video = uno('.sobre__video .vm');
+    if (video) gsap.fromTo(video, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'expo.inOut', clearProps: 'clipPath', scrollTrigger: { trigger: video, start: 'top 86%' } });
 
     // ── La carta: los puntos corren hasta el precio ──
     todos('.carta .fila').forEach((fila) => {

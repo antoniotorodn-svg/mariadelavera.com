@@ -1,0 +1,109 @@
+---
+// Reseñas reales de la ficha de Google de María, para las propuestas.
+//
+// Se leen en vivo del panel (solo las de SU ficha, con nombre de pila e
+// inicial): no se copian nombres de pacientes al repositorio y se ponen al
+// día solas. Si el panel no contesta o no hay ninguna, el bloque no aparece
+// y la sección se queda con lo que ya tenía (estrellas y enlace a Google).
+//
+// El componente solo pone la estructura y un estilo base de poca
+// especificidad (`:where`), con las variables --d-* de cada propuesta; cada
+// página lo viste a su manera con `:global(.rs…)`. Como los <li> los crea
+// el script, los estilos tienen que ser globales.
+//
+// Al terminar de pintar lanza el evento `rs:lista` en el contenedor (burbujea),
+// por si la página tiene que recalcular alturas (ScrollTrigger.refresh()).
+interface Props {
+  /** Cuántas reseñas como mucho. */
+  max?: number;
+}
+const { max = 6 } = Astro.props;
+const ENDPOINT = 'https://panel.nutricionista.io/api/reserva/mariadelavera/resenas-ficha';
+---
+
+<div class="rs" data-rs data-endpoint={ENDPOINT} data-max={max} hidden>
+  <ul class="rs__lista" data-rs-lista></ul>
+</div>
+
+<script>
+  type Resena = { texto: string; autor: string; fecha: string | null };
+
+  // Solo en `astro dev`, y solo si el panel no contesta: textos y nombres
+  // INVENTADOS para poder ver la maqueta. Nunca llegan a producción.
+  const DE_PRUEBA: Resena[] = import.meta.env.DEV ? [
+    { texto: 'Reseña de prueba, inventada para ver la maqueta. Texto corto de dos frases. Sirve para comprobar el caso breve.', autor: 'Prueba U.', fecha: '2026-11-03T10:00:00Z' },
+    { texto: 'Reseña de prueba, inventada para ver la maqueta. Esta es más larga a propósito, para comprobar cómo se reparte el texto cuando alguien escribe varias frases seguidas contando su experiencia con bastante detalle, sin puntos y aparte, hasta llenar varias líneas en cualquier ancho de pantalla.', autor: 'Ejemplo D.', fecha: '2026-09-18T10:00:00Z' },
+    { texto: 'Reseña de prueba, inventada para ver la maqueta. Longitud media: tres o cuatro líneas en ordenador y alguna más en el móvil.', autor: 'Muestra T.', fecha: '2026-07-22T10:00:00Z' },
+    { texto: 'Reseña de prueba, inventada para ver la maqueta. Otra de longitud media para llenar la fila y ver el ritmo entre columnas.', autor: 'Ficticia R.', fecha: '2026-05-09T10:00:00Z' },
+    { texto: 'Reseña de prueba, inventada para ver la maqueta. Breve.', autor: 'Inventado', fecha: '2026-03-14T10:00:00Z' },
+    { texto: 'Reseña de prueba, inventada para ver la maqueta. La sexta, para comprobar que con el máximo por defecto todo cuadra y no queda ninguna suelta.', autor: 'Prueba S.', fecha: '2026-01-27T10:00:00Z' },
+  ] : [];
+
+  const mes = new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric' });
+  function cuando(fecha: string | null): string {
+    const d = fecha ? new Date(fecha) : null;
+    return d && !isNaN(d.getTime()) ? mes.format(d) : '';
+  }
+
+  function pintar(caja: HTMLElement, resenas: Resena[]) {
+    const lista = caja.querySelector<HTMLElement>('[data-rs-lista]');
+    if (!lista || resenas.length === 0) return;
+    for (const r of resenas) {
+      const li = document.createElement('li');
+      li.className = 'rs__item';
+
+      const estrellas = document.createElement('span');
+      estrellas.className = 'rs__estrellas';
+      estrellas.setAttribute('role', 'img');
+      estrellas.setAttribute('aria-label', '5 de 5 estrellas');
+      estrellas.textContent = '★★★★★';
+
+      const texto = document.createElement('blockquote');
+      texto.className = 'rs__texto';
+      texto.textContent = r.texto;
+
+      const pie = document.createElement('p');
+      pie.className = 'rs__pie';
+      const nombre = document.createElement('span');
+      nombre.className = 'rs__nombre';
+      nombre.textContent = r.autor || 'Paciente';
+      const meta = document.createElement('span');
+      meta.className = 'rs__meta';
+      meta.textContent = ['Reseña de Google', cuando(r.fecha)].filter(Boolean).join(' · ');
+      pie.append(nombre, meta);
+
+      li.append(estrellas, texto, pie);
+      lista.append(li);
+    }
+    caja.hidden = false;
+    caja.dataset.rsN = String(resenas.length);
+    caja.dispatchEvent(new CustomEvent('rs:lista', { bubbles: true, detail: { n: resenas.length } }));
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-rs]').forEach(async (caja) => {
+    const max = Number(caja.dataset.max) || 6;
+    let resenas: Resena[] = [];
+    try {
+      const res = await fetch(caja.dataset.endpoint || '', { headers: { Accept: 'application/json' } });
+      if (res.ok) {
+        const datos = await res.json();
+        if (Array.isArray(datos?.resenas)) {
+          resenas = datos.resenas.filter((r: Resena) => r && typeof r.texto === 'string' && r.texto.trim());
+        }
+      }
+    } catch { /* sin red o sin ruta: se queda oculto */ }
+    if (resenas.length === 0) resenas = DE_PRUEBA;
+    pintar(caja, resenas.slice(0, max));
+  });
+</script>
+
+<style is:global>
+  :where(.rs)[hidden] { display: none; }
+  :where(.rs__lista) { list-style: none; margin: 0; padding: 0; display: grid; gap: 32px 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+  :where(.rs__item) { display: flex; flex-direction: column; gap: 12px; }
+  :where(.rs__estrellas) { font-size: 14px; letter-spacing: .12em; line-height: 1; }
+  :where(.rs__texto) { margin: 0; font: inherit; color: var(--d-ink, inherit); text-wrap: pretty; }
+  :where(.rs__pie) { margin: 0; margin-top: auto; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; font-size: .875em; }
+  :where(.rs__nombre) { font-weight: 600; color: var(--d-ink, inherit); }
+  :where(.rs__meta) { color: var(--d-muted, inherit); }
+</style>

@@ -11,6 +11,8 @@ import '@fontsource-variable/sofia-sans';
 import Diseno from '../layouts/Diseno.astro';
 import Reserva from '../components/diseno/Reserva.astro';
 import Plato from '../components/diseno/p2/Plato.astro';
+import Resenas from '../components/diseno/Resenas.astro';
+import VideoMaria from '../components/diseno/VideoMaria.astro';
 import { marca, hero, proceso, prueba, precios, valores, sobreMi, material, faq, resenas, lugar, seo, cierre, reserva, legales, copy } from '../data/landing';
 import { plato } from '../data/platos';
 
@@ -208,13 +210,11 @@ const parejas = precios.parejas.precios.split(' · ').map((t) => {
     </section>
 
     <section class="sobre" id="sobre-mi">
-      <div class="sobre__izq">
-        <h2>{sobreMi.titulo}</h2>
-        <figure>
-          <img src={marca.foto} alt={`${marca.nombreCompleto}, dietista-nutricionista`} width="200" height="200" loading="lazy" decoding="async" />
-          <figcaption><b>{marca.nombreCompleto}</b><span>{sobreMi.rol}</span></figcaption>
-        </figure>
-      </div>
+      <h2>{sobreMi.titulo}</h2>
+      <figure class="sobre__video">
+        <VideoMaria />
+        <figcaption><b>{marca.nombreCompleto}</b><span>{sobreMi.rol}</span></figcaption>
+      </figure>
       <div class="sobre__txt">
         <p class="sobre__sub">{sobreMi.sub}</p>
         {sobreMi.parrafos.map((p) => <p>{p}</p>)}
@@ -254,8 +254,10 @@ const parejas = precios.parejas.precios.split(' · ').map((t) => {
       <div class="resenas__txt">
         <h2>{resenas.titulo}</h2>
         <p class="resenas__f">{prueba}</p>
+        <p class="resenas__n"><b>{hero.google.nota} <i aria-hidden="true">★★★★★</i></b> {hero.google.texto}</p>
         <p class="resenas__e">{resenas.texto} <a href={resenas.enlace} target="_blank" rel="noopener" class="enl">{resenas.enlaceTexto}</a>.</p>
       </div>
+      <div class="resenas__lista"><Resenas max={6} /></div>
     </section>
 
     <section class="donde" id="donde">
@@ -531,11 +533,28 @@ const parejas = precios.parejas.precios.split(' · ').map((t) => {
   .d2 .valores__mesa p { margin-top: 10px; color: var(--tinta-2); }
 
   /* ── Sobre María ── */
-  .d2 .sobre { background: var(--piedra-o); padding: clamp(80px, 10vw, 160px) var(--m); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 48px clamp(32px, 8vw, 150px); align-items: start; }
-  .d2 .sobre figure { margin-top: clamp(32px, 4.6vw, 70px); display: flex; align-items: flex-end; gap: 22px; }
-  .d2 .sobre figure img { width: 168px; height: 168px; mix-blend-mode: multiply; }
-  .d2 .sobre figcaption { display: grid; gap: 5px; padding-bottom: 14px; font-size: 15.5px; color: var(--tinta-2); }
+  .d2 .sobre {
+    background: var(--piedra-o); padding: clamp(80px, 10vw, 160px) var(--m);
+    display: grid; grid-template-columns: clamp(260px, 23vw, 340px) minmax(0, 1fr); grid-template-rows: auto 1fr;
+    gap: clamp(28px, 3.4vw, 52px) clamp(40px, 8.5vw, 150px); align-items: start;
+    --d-vm-fondo: var(--noche); --d-vm-boton: var(--tomate); --d-vm-icono: var(--crema);
+  }
+  .d2 .sobre h2 { grid-column: 2; grid-row: 1; max-width: 9em; }
+  .d2 .sobre__video { grid-column: 1; grid-row: 1 / 3; margin-left: clamp(0px, 2.4vw, 44px); }
+  .d2 .sobre__txt { grid-column: 2; grid-row: 2; }
+  .d2 .sobre figcaption { margin-top: 18px; display: grid; gap: 5px; font-size: 15.5px; color: var(--tinta-2); }
   .d2 .sobre figcaption b { font: 620 30px/1 var(--titular); color: var(--tinta); }
+  /* El vídeo: vertical, con el botón abajo a la izquierda, del mismo corte que los demás
+     botones. Mientras no hay miniatura (o si no carga), el paño oscuro lleva el título. */
+  .d2 .vm { max-width: none; border-radius: 3px; color: var(--crema); }
+  .d2 .vm::before { content: attr(data-titulo); position: absolute; inset: 22px 22px auto; font: 600 23px/1.04 var(--titular); letter-spacing: 0; text-wrap: balance; }
+  .d2 .vm[data-vm-en-marcha]::before { content: none; }
+  .d2 .vm__play { left: 16px; top: auto; bottom: 16px; translate: none; width: auto; height: 52px; padding: 0 22px 0 16px; border-radius: 2px; display: flex; align-items: center; gap: 10px; transition: background-color .25s ease, scale .35s cubic-bezier(.2, .8, .2, 1); transform-origin: left bottom; }
+  .d2 .vm__play::after { content: 'Ver vídeo'; font: 600 17px/1 var(--sans); letter-spacing: .005em; }
+  .d2 .vm__play svg { margin: 0; }
+  .d2 .vm__poster:hover .vm__play { scale: 1; background: var(--tomate-2); }
+  .d2 .vm__poster:active .vm__play { scale: .975; }
+  .d2 .vm__poster:focus-visible { outline: 2px solid var(--crema); outline-offset: -8px; }
   .d2 .sobre__sub { font: 560 clamp(31px, 3.1vw, 48px)/1.02 var(--titular); letter-spacing: -.006em; margin-bottom: clamp(22px, 2.6vw, 38px); max-width: 17em; }
   .d2 .sobre__txt p + p { margin-top: 1em; }
   .d2 .sobre__txt p:not(.sobre__sub) { max-width: 34em; }
@@ -576,7 +595,27 @@ const parejas = precios.parejas.precios.split(' · ').map((t) => {
   .d2 .resenas__platos { position: relative; display: grid; grid-template-columns: 58% 40%; gap: 2%; align-items: end; max-width: 520px; }
   .d2 .resenas__platos > div:last-child { translate: -18% 22%; }
   .d2 .resenas__f { margin-top: clamp(20px, 2.4vw, 34px); font: 560 clamp(29px, 2.8vw, 44px)/1.03 var(--titular); max-width: 17em; }
-  .d2 .resenas__e { margin-top: 18px; color: var(--tinta-2); }
+  .d2 .resenas__n { margin-top: clamp(18px, 2vw, 28px); color: var(--tinta-2); }
+  .d2 .resenas__n b { font: 640 24px/1 var(--titular); color: var(--tinta); margin-right: 8px; }
+  .d2 .resenas__n i { font-style: normal; font-size: 16px; letter-spacing: .1em; color: var(--tomate); margin-left: 4px; vertical-align: 2px; }
+  .d2 .resenas__e { margin-top: 6px; color: var(--tinta-2); }
+  /* Las reseñas de Google: citas en columnas de periódico, cada una bajo un filete.
+     Las cortas van en la letra de titulares; las largas, en la de texto (lo marca el guion). */
+  .d2 .resenas__lista { grid-column: 1 / -1; }
+  .d2 .resenas__lista:has(.rs[hidden]) { display: none; }
+  .d2 .rs { margin-top: clamp(28px, 4.6vw, 76px); }
+  .d2 .rs__lista { display: block; columns: 3; column-gap: clamp(28px, 4.4vw, 72px); }
+  .d2 .rs__item { display: block; break-inside: avoid; padding: 20px 0 clamp(30px, 3.4vw, 50px); border-top: 1px solid var(--linea); }
+  .d2 .rs__estrellas { display: block; font-size: 13px; letter-spacing: .16em; color: var(--tomate); }
+  .d2 .rs__texto { margin-top: 14px; font-size: 17px; line-height: 1.5; color: var(--tinta); text-wrap: pretty; }
+  .d2 .rs__item[data-largo='corta'] .rs__texto { font: 560 clamp(27px, 2.3vw, 35px)/1.06 var(--titular); letter-spacing: -.004em; text-wrap: balance; }
+  .d2 .rs__pie { margin-top: 16px; display: grid; gap: 3px; font-size: 14.5px; }
+  .d2 .rs__nombre { font: 620 21px/1.1 var(--titular); color: var(--tinta); }
+  .d2 .rs__meta { color: var(--tinta-2); }
+  .d2 .rs[data-rs-n='2'] .rs__lista, .d2 .rs[data-rs-n='4'] .rs__lista { columns: 2; }
+  .d2 .rs[data-rs-n='1'] .rs__lista { columns: 1; max-width: 46em; }
+  .d2 .rs[data-rs-n='1'] .rs__texto, .d2 .rs[data-rs-n='2'] .rs__texto { font-size: clamp(18px, 1.5vw, 22px); }
+  .d2 .rs[data-rs-n='1'] .rs__item[data-largo='corta'] .rs__texto, .d2 .rs[data-rs-n='2'] .rs__item[data-largo='corta'] .rs__texto { font-size: clamp(31px, 3.1vw, 48px); }
   .d2 .resenas__e .enl { color: var(--tinta); }
 
   /* ── Dónde ── */
@@ -654,10 +693,14 @@ const parejas = precios.parejas.precios.split(' · ').map((t) => {
     .d2 .valores__mesa { grid-template-columns: minmax(0, 1fr); gap: 0; }
     .d2 .valores__plato { grid-column: 1; grid-row: auto; width: 78vw; max-width: 420px; margin: 0 0 26px -8vw; }
     .d2 .valores__mesa li, .d2 .valores__mesa li:nth-child(odd), .d2 .valores__mesa li:nth-child(even) { grid-column: 1; justify-self: start; text-align: left; translate: none; max-width: none; padding: 20px 0; border-top: 1px solid var(--linea); }
-    .d2 .sobre figure img { width: 132px; height: 132px; }
+    .d2 .sobre { grid-template-rows: none; }
+    .d2 .sobre h2, .d2 .sobre__video, .d2 .sobre__txt { grid-column: 1; grid-row: auto; }
+    .d2 .sobre__video { width: min(70vw, 320px); margin-left: 0; }
     .d2 .material__l li { grid-template-columns: minmax(0, 1fr); }
     .d2 .faq__cab { position: static; }
     .d2 .resenas__platos { max-width: 76vw; }
+    .d2 .rs__lista, .d2 .rs[data-rs-n='2'] .rs__lista, .d2 .rs[data-rs-n='4'] .rs__lista { columns: 1; }
+    .d2 .rs__item { padding-bottom: 30px; }
     .d2 .seo__cols { grid-template-columns: minmax(0, 1fr); font-size: 15px; }
     .d2 .fin__platos { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 56px -16vw -20vw; gap: 4vw; }
     .d2 .fin__platos > div:nth-child(n + 4) { display: none; }
@@ -682,6 +725,8 @@ const parejas = precios.parejas.precios.split(' · ').map((t) => {
   }
   @media (min-width: 600px) and (max-width: 860px) {
     .d2 { font-size: 18px; }
+    .d2 .rs__lista, .d2 .rs[data-rs-n='2'] .rs__lista, .d2 .rs[data-rs-n='4'] .rs__lista { columns: 2; }
+    .d2 .rs[data-rs-n='1'] .rs__lista { columns: 1; }
     .d2 .hero__p { font-size: 18px; max-width: 34em; }
     .d2 .hero__cta .btn { flex: 0 0 auto; padding: 0 28px; }
     .d2 .paso h3 { font-size: 64px; }
