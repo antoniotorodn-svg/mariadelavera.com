@@ -135,24 +135,24 @@ export const resenas = {
 
 export const lugar = {
   titulo: '¿Dónde pasamos consulta?',
-  direccion: 'Av. Siglo XXI, 13, local 13/14, Centro Médico Arboleda, 28660, Boadilla del Monte, Madrid',
+  direccion: 'Av. Siglo XXI, 20, locales 3 y 4, Solcan Dental, 28660, Boadilla del Monte, Madrid',
   telefono: '+34 611 43 86 79',
   telefonoCorto: '611 43 86 79',
   tel: 'tel:+34611438679',
   horario: 'De Lunes a Viernes de 10:00 a 14:00 y de 15:30 a 20:30',
   horarioCorto: 'L-V · 10:00-14:00 y 15:30-20:30',
-  sitio: 'Centro Médico Arboleda',
-  sitioCorto: 'Centro Médico Arboleda, Boadilla del Monte · u online',
+  sitio: 'Solcan Dental',
+  sitioCorto: 'Solcan Dental, Boadilla del Monte · u online',
   whatsapp: 'https://wa.link/8y1ykx',
   email: 'nutricionista.mariadelavera@gmail.com',
-  mapa: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3041.8!2d-3.8777!3d40.4021!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd418ff572a44c05%3A0x4936e78853ca7fde!2sCentro+M%C3%A9dico+Arboleda!5e0!3m2!1ses!2ses!4v1700000000000!5m2!1ses!2ses',
-  mapaTitulo: 'Ubicación Centro Médico Arboleda — Boadilla del Monte',
+  mapa: 'https://www.google.com/maps?q=Solcan+Dental,+Av.+Siglo+XXI+20,+28660+Boadilla+del+Monte,+Madrid&output=embed',
+  mapaTitulo: 'Ubicación Solcan Dental — Boadilla del Monte',
 };
 
 export const seo = {
   titulo: 'Tu nutricionista en Boadilla del Monte',
   parrafos: [
-    'Si estás buscando un nutricionista en Boadilla del Monte que te ayude a mejorar tu alimentación de forma real y sostenible, estás en el sitio correcto. En nuestra consulta de Boadilla del Monte, ubicada dentro del Centro Médico Arboleda (Av. Siglo XXI, 13), María De la Vera te acompaña durante todo el proceso con un enfoque basado en evidencia científica y sin dietas milagro.',
+    'Si estás buscando un nutricionista en Boadilla del Monte que te ayude a mejorar tu alimentación de forma real y sostenible, estás en el sitio correcto. En nuestra consulta de Boadilla del Monte, ubicada dentro de Solcan Dental (Av. Siglo XXI, 20), María De la Vera te acompaña durante todo el proceso con un enfoque basado en evidencia científica y sin dietas milagro.',
     'A diferencia de otros servicios de nutricionista en Boadilla, aquí no trabajamos con suplementos, batidos sustitutivos ni productos de venta. Nuestro método se basa exclusivamente en alimentación real, adaptada a tus gustos, horarios y estilo de vida. Cada plan es 100% personalizado porque sabemos que no hay dos personas iguales.',
     'Como dietista-nutricionista en Boadilla del Monte, María ha atendido a más de 700 pacientes en pérdida de peso, mejora de la composición corporal, nutrición deportiva y cambio de hábitos alimentarios. Tanto si vives en el centro de Boadilla como en urbanizaciones cercanas como Prado del Espino, Las Lomas o Valdecabañas, nuestra consulta te queda cerca.',
   ],

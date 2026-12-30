@@ -27,7 +27,7 @@ const filasPareja = precios.parejas.precios.split(' · ').map((t) => {
   const m = t.match(/^(.*?):\s*(\S+)\s*(?:\((.*)\))?$/);
   return m ? { nombre: m[1], precio: m[2], nota: m[3] || '' } : { nombre: t, precio: '', nota: '' };
 });
-const [direccionCalle, ...direccionResto] = lugar.direccion.split(', Centro Médico Arboleda, ');
+const [direccionCalle, ...direccionResto] = lugar.direccion.split(`, ${lugar.sitio}, `);
 ---
 <Diseno n={1} nombre="La carta">
 <script is:inline>
